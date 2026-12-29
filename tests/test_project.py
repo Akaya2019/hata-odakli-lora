@@ -5,8 +5,7 @@ import numpy as np
 import torch
 from transformers import Qwen2Config, Qwen2ForCausalLM
 
-from lora.common import align, read
-from lora.data import convert, key
+from lora.data import align, convert, key, read
 from lora.training import fresh, last_logits, loss, weights
 
 

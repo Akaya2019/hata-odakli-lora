@@ -45,7 +45,7 @@ BLM5109 Kolektif Öğrenme
   #text(size:32pt,weight:"bold")[C. Havada]
 ])
 #take[Bir modelin yaptığı hatalar, sonraki modelin daha iyi öğrenmesini sağlar mı?]
-#source[CommonsenseQA, “Where does confetti float?” sorusunun Türkçe çevirisi. Qwen2.5, ikinci değerlendirme, 52–54 grubu.]
+#source[CommonsenseQA, “Where does confetti float?” sorusunun Türkçe çevirisi. Qwen2.5, 740 soruluk iç test, 52–54 grubu.]
 
 #let rust=rgb("#af461e")
 #let pale=rgb("#dcefea")
@@ -114,21 +114,34 @@ Bu soruyu eğitim dışında tuttuk. İlk adaptör iki grupta da aynıydı. En y
 [Hata odaklı],[*%46,57*],[%46,23])
 #take[Bağımsız üçlü doğru yanıtı buldu.]
 Hata odaklı üçlüde “sokaklarda” yalnızca 0,34 yüzde puan öne geçti. Bu küçük fark son kararı değiştirdi.
-#source[Qwen2.5, ikinci değerlendirme, 52–54 grubu. Hata katsayısı 0,5. Diğer üç şıkkı tabloda göstermedik. Proje raporu, Tablo VI.]
+#source[Qwen2.5, 740 soruluk iç test, 52–54 grubu. Hata katsayısı 0,5. Diğer üç şıkkı tabloda göstermedik. Proje raporu, Tablo VI.]
+#pagebreak()
+#title[CommonsenseQA sorularını nasıl ayırdık?]
+Qwen2.5-1.5B için iki deney yaptık. İkisinde de ayarları aynı 1.000 geliştirme sorusuyla seçtik.
+#v(6pt)
+#tab((1fr,1.1fr,1.1fr),
+[*Soruların rolü*],[*İlk deney*],[*İkinci deney (E12)*],
+[Eğitim],[6.000 soru],[8.000 soru],
+[Geliştirme],[1.000 soru],[1.000 soru],
+[*Son değerlendirme*],[#cue[1.221 soru]],[#cue[740 soru]],
+[Veri kaynağı],[Resmî doğrulama],[Eğitimden ayrılan iç test])
+#v(10pt)
+#text(size:20pt)[İç test için ayırdığımız 740 soruyu eğitimde ve ayar seçiminde kullanmadık. Resmî testin cevap anahtarı açık olmadığı için o bölümde puan hesaplamadık.]
+#source[CommonsenseQA, proje raporu Bölüm III ve IX. İkinci deneyde ilk 6.000 eğitim sorusuna 2.000 soru ekledik.]
 #pagebreak()
 #title[Bağımsız üçlü kaç soru fazla bildi?]
-Qwen2.5-1.5B’yi CommonsenseQA’da iki kez değerlendirdik. Çubuklar bağımsız üçlünün kaç soru fazla bildiğini gösteriyor.
+CommonsenseQA’da ilk satır tek deneyi, ikinci satır aynı 740 soruyla yaptığımız üç tekrarın ortalamasını gösteriyor.
 #block(width:100%,height:206pt)[
   #word(0,15,355,[Doğruluk (bağımsız / hata odaklı)],n:17,c:green,strong:true)
-  #for (i,t) in (("1.221 soru","%79,20 / %79,03",2),("740 yeni soru","%77,84 / %77,30",4)).enumerate() {
+  #for (i,t) in (("Resmî doğrulama (1.221)","%79,20 / %79,03",2),("İç test (740)","%77,84 / %77,30",4)).enumerate() {
     let y=55+i*82
-    word(0,y - 6,290,t.at(0),strong:true,n:22)
+    word(0,y - 6,305,t.at(0),strong:true,n:21)
     word(0,y+22,290,t.at(1),n:19)
     bar(310,y,94*t.at(2),34,green)
     word(325+94*t.at(2),y+7,125,[+#t.at(2) soru],n:23,strong:true,c:green)
   }
 ]
-#take[İkinci değerlendirmede fark üç tekrarda da dört soruydu.]
+#take[İç testte bağımsız üçlü her tekrarda dört soru fazla bildi.]
 #source[Proje raporu, Tablo I ve IV. İlkinde 6.000 eğitim sorusu ve λ = 1, ikincisinde 8.000 soru ve λ = 0,5 kullandık.]
 #pagebreak()
 #title[Daha büyük modellerde sonuç değişti mi?]
@@ -158,7 +171,7 @@ Her modeli 6.000 soruyla eğittik. Grafik, 1.000 geliştirme sorusundaki doğrul
 #source[Proje raporu, Tablo VIII. Şık olasılıklarının ortalamasını kullandık. Qwen3.5 için ayrı bir son değerlendirme yapmadık.]
 #pagebreak()
 #title[Ortak hatalar azalınca doğruluk neden artmadı?]
-Qwen3.5-9B’de üçlünün yanlış yanıtladığı soruları iki gruba ayırdık.
+Qwen3.5-9B’nin geliştirme kümesindeki hatalarını iki gruba ayırdık.
 #block(width:100%,height:224pt)[
   #bar(0,20,18,18,ink)
   #word(28,20,310,[Üç adaptör de yanıldı.],n:19)
@@ -183,7 +196,7 @@ Sonuçta üçlü, 1.000 soruda ortalama 3,3 ek hata yaptı.
 #source[Proje raporu, Tablo X. Hata katsayısı 1. Üç tekrarın ortalamalarını ayrı ayrı yuvarladık.]
 #pagebreak()
 #title[Tek bir deneye baksaydık ne derdik?]
-Qwen3.5-9B’de hata katsayısını 0,5’e indirdik. Aynı 1.000 soruda hata odaklı üçlünün kaç doğru yanıt kazandığını veya kaybettiğini ölçtük.
+Qwen3.5-9B’de hata katsayısını 0,5’e indirdik. Aynı 1.000 geliştirme sorusunda hata odaklı üçlünün kaç doğru yanıt kazandığını veya kaybettiğini ölçtük.
 #block(width:100%,height:201pt)[
   #word(175,12,292,align(center)[Bağımsız üçlü önde],c:ink,strong:true,n:18)
   #word(481,12,323,align(center)[Hata odaklı üçlü önde],c:green,strong:true,n:18)
@@ -232,7 +245,7 @@ Qwen2.5-1.5B’de hata katsayısını 0,5 tuttuk. Noktalar bağımsız üçlüye
   #bar(686,36,2,127,ink)
   #word(741,170,62,align(center)[+0,2],n:16)
   #bar(772,40,1,119,guide)
-  #for (i,t) in (("CommonsenseQA","740 soru",-0.99,-0.54,-0.14,"−0,54"),("ARC-Easy","2.360 soru",-0.11,0.028,0.18,"+0,03")).enumerate() {
+  #for (i,t) in (("CommonsenseQA","İç test (740)",-0.99,-0.54,-0.14,"−0,54"),("ARC-Easy","Resmî test (2.360)",-0.11,0.028,0.18,"+0,03")).enumerate() {
     let y=73+68*i
     let c=if i==0 {ink} else {green}
     word(0,y - 17,225,t.at(0),n:20,strong:true)
@@ -247,7 +260,7 @@ Qwen2.5-1.5B’de hata katsayısını 0,5 tuttuk. Noktalar bağımsız üçlüye
 #source[Proje raporu, Bölüm X ve XIII. Farklar yüzde puandır. Eğitim boyutu ve seçenek sayısı da veri kümeleri arasında değişti.]
 #pagebreak()
 #title[Önceki hatalara ağırlık vermek işe yaradı mı?]
-#text(size:30pt,weight:"bold",fill:green)[Eğitimle test başarısı arttı. Hatalara ağırlık vermek bağımsız üçlüye karşı tutarlı bir üstünlük sağlamadı.]
+#text(size:30pt,weight:"bold",fill:green)[Eğitimden sonra doğruluk arttı. Hatalara ağırlık vermek bağımsız üçlüye karşı tutarlı bir üstünlük sağlamadı.]
 #v(17pt)
 #label[Ortak hataların azalması neden yetmedi?]
 9B’de bir adaptör doğru şıkkı bulsa bile diğer ikisinin puanları yanlış şıkkı öne çıkarabildi.
@@ -284,7 +297,7 @@ E2’de tek adaptörü üç tur, E3, E4 ve E6’da üç adaptörü birer tur eğ
 
 #pagebreak()
 #set text(size:22pt)
-#title[Ek 3. Üç eğitim tekrarının sonuçları]
+#title[Ek 3. Qwen3.5 geliştirme sonuçları]
 E3 bağımsız üçlüdür. E4’te hata katsayısı 1, E6’da 0,5’tir. Son sütun ortalama doğruluğu ve örnek standart sapmasını gösterir.
 #v(13pt)
 #tab((1.65fr,1fr,1fr,1fr,1.85fr),[*Model ve yöntem*],[*42–44*],[*52–54*],[*62–64*],[*Ortalama ± SS*],
@@ -294,7 +307,7 @@ E3 bağımsız üçlüdür. E4’te hata katsayısı 1, E6’da 0,5’tir. Son s
 [*9B  E3*],[850],[852],[854],[#cue[%85,20 ± 0,20]],
 [9B  E4],[847],[848],[851],[%84,87 ± 0,21],
 [9B  E6],[849],[855],[850],[%85,13 ± 0,32])
-#source[Proje raporu, Tablo VIII. Olasılık ortalamasıyla doğru yanıt sayıları. Standart sapma yüzde puan cinsindendir.]
+#source[Proje raporu, Tablo VIII. Ortadaki üç sütunda aynı 1.000 geliştirme sorusundaki doğru sayıları yer alıyor. Standart sapma yüzde puan cinsindendir.]
 
 #pagebreak()
 #set text(size:22pt)

@@ -18,11 +18,13 @@ E3 bağımsız üçlüdür. E4 ve E6’da hata katsayısı sırasıyla 1 ve 0,5�
 
 | Veri ve değerlendirme | Model | Eğitim sorusu | E3 | E4 | E6 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [CommonsenseQA, ilk değerlendirme (1.221)](results/commonsenseqa/lambda1/metrics.csv) | Qwen2.5-1.5B | 6.000 | 79,20 | 79,03 | — |
-| [CommonsenseQA, ikinci değerlendirme (740)](results/commonsenseqa/e12/metrics.csv) | Qwen2.5-1.5B | 8.000 | 77,84 | — | 77,30 |
+| [CommonsenseQA, resmî doğrulama (1.221)](results/commonsenseqa/lambda1/metrics.csv) | Qwen2.5-1.5B | 6.000 | 79,20 | 79,03 | — |
+| [CommonsenseQA, iç test (740)](results/commonsenseqa/e12/metrics.csv) | Qwen2.5-1.5B | 8.000 | 77,84 | — | 77,30 |
 | [CommonsenseQA, geliştirme (1.000)](results/commonsenseqa/qwen35/summary.csv) | Qwen3.5-4B | 6.000 | 82,00 | 81,80 | 81,73 |
 | [CommonsenseQA, geliştirme (1.000)](results/commonsenseqa/qwen35/summary.csv) | Qwen3.5-9B | 6.000 | 85,20 | 84,87 | 85,13 |
 | [ARC-Easy, test (2.360)](results/arc/test/summary.csv) | Qwen2.5-1.5B | 2.227 | 90,56 | 90,42 | 90,59 |
+
+CommonsenseQA’da yöntem seçimi için eğitim bölümünden 1.000 soru ayırdık. İlk deneyin son ölçümünde resmî doğrulama kümesini kullandık. İkinci deneyde 6.000 eğitim sorusuna 2.000 soru ekledik. Eğitim bölümünden kalan 740 soruyu yalnızca iç testte kullandık. Resmî testin cevap anahtarı açık olmadığı için o bölümde doğruluk hesaplamadık.
 
 İlk satır tek koşuyu, diğerleri üç tohum grubunun ortalamasını gösterir. Qwen3.5 sonuçları geliştirme kümesine aittir. ARC-Easy’de E6, E3’ü 0,03 yüzde puan geçti. [Farkın %95 güven aralığı](results/arc/test/paired.csv) −0,11 ile +0,18 puandı.
 

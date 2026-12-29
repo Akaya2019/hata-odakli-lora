@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from statistics import mean
 
-from .common import CFG, save
+from .data import CFG, save
 
 REFERENCE = Path("runs/lambda1")
 EXPERIMENTS = (
@@ -48,12 +48,12 @@ def results():
 
     print(f"{'Doğruluk (%)':35}      E3      E4      E6")
     show(
-        "CommonsenseQA / 1.221",
+        "CommonsenseQA / doğrulama (1.221)",
         {r["model"]: 100 * float(r["accuracy"]) for r in rows("commonsenseqa/lambda1/metrics.csv")},
     )
     expanded = rows("commonsenseqa/e12/metrics.csv")
     show(
-        "CommonsenseQA / 740",
+        "CommonsenseQA / iç test (740)",
         {
             m: mean(
                 float(r["accuracy"]) for r in expanded if r["rule"] == "equal" and r["method"] == m
@@ -64,7 +64,7 @@ def results():
     qwen = rows("commonsenseqa/qwen35/summary.csv")
     for key, size in (("q35", "4B"), ("q359", "9B")):
         show(
-            f"Qwen3.5-{size} / geliştirme",
+            f"Qwen3.5-{size} / geliştirme (1.000)",
             {
                 r["method"]: float(r["mean_pct"])
                 for r in qwen
@@ -72,7 +72,7 @@ def results():
             },
         )
     show(
-        "ARC-Easy / 2.360",
+        "ARC-Easy / resmî test (2.360)",
         {r["method"]: float(r["mean_pct"]) for r in rows("arc/test/summary.csv")},
     )
 
@@ -115,7 +115,7 @@ def final():
 
 
 def experiment(target, train):
-    from .studies import seeds
+    from . import repeats
 
     if target == "commonsenseqa":
         if train:
@@ -134,9 +134,9 @@ def experiment(target, train):
                 arc.train_all()
         arc.summarize()
     elif target == "qwen35":
-        from .models import qwen, qwen_results
+        from . import qwen
 
-        for seed in seeds.SEEDS:
+        for seed in repeats.SEEDS:
             for key in qwen.SPECS:
                 if train:
                     with isolated():
@@ -144,10 +144,10 @@ def experiment(target, train):
                     if seed == 42:
                         with isolated():
                             qwen.run(key, seed, mode="e2")
-            qwen_results.compare_models(seed, list(qwen.SPECS))
-        qwen_results.summarize()
+            qwen.compare_models(seed, list(qwen.SPECS))
+        qwen.summarize()
     elif target == "variants":
-        from .studies import variants
+        from . import variants
 
         if train:
             for name in variants.STRENGTH:
@@ -157,22 +157,27 @@ def experiment(target, train):
     elif target == "seeds":
         if train:
             with isolated():
-                seeds.repeat()
-        seeds.report()
-        seeds.check()
+                repeats.repeat()
+        repeats.report()
+        repeats.check()
     elif target == "stacking":
-        from .studies import stacking
+        from . import stacking
 
         stacking.report()
         stacking.sensitivity()
+    elif target == "capacity":
+        if train:
+            with isolated():
+                repeats.run_rank()
+        repeats.report_rank(repeats.SEEDS)
     else:
-        from .studies import capacity, crossfit, expanded
+        from . import crossfit, expanded
 
-        study = {"capacity": capacity, "crossfit": crossfit, "expanded": expanded}[target]
+        study = {"crossfit": crossfit, "expanded": expanded}[target]
         if train:
             with isolated():
                 study.run()
-        study.report(seeds.SEEDS)
+        study.report(repeats.SEEDS)
 
 
 def main():
@@ -210,7 +215,7 @@ def main():
         else:
             reference(smoke=True)
     elif args.command == "plots":
-        from .analysis import plots, qwen_plots
+        from . import plots
 
         for plot in (
             plots.variants,
@@ -218,15 +223,15 @@ def main():
             plots.e9,
             plots.e12,
             plots.e13,
-            qwen_plots.q35,
-            qwen_plots.q35_repeat,
+            plots.q35,
+            plots.q35_repeat,
         ):
             plot()
     elif args.command == "final":
         if args.target == "commonsenseqa":
             final()
         else:
-            from .studies import expanded
+            from . import expanded
 
             expanded.final("freeze")
             expanded.final("score")

@@ -14,8 +14,7 @@ import torch
 from sklearn.metrics import f1_score
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from lora.common import CFG, align, read, save, source_files
-from lora.data import fetch, key
+from lora.data import CFG, align, fetch, key, read, save, source_files
 from lora.training import fresh, last_logits, loss, run, train_group, weights
 
 REV = "210d026faf9955653af8916fad021475a3f00453"

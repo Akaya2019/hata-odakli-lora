@@ -12,11 +12,17 @@ import pyarrow.parquet as pq
 from sklearn.metrics import f1_score
 from transformers import AutoTokenizer
 
-from lora.common import CFG, read, save, source_files
-from lora.data import convert, encode, key
+from lora.data import CFG, convert, encode, key, read, save, source_files
 from lora.evaluation import compare, load, probabilities, write_csv
-from lora.studies.capacity import RULES, decisions, evaluate, measure
-from lora.studies.seeds import SEEDS, check_training, summarize
+from lora.repeats import (
+    RULES,
+    SEEDS,
+    check_training,
+    decisions,
+    evaluate,
+    measure,
+    summarize,
+)
 from lora.training import fit_member
 
 ROOT = Path("runs/E12")
@@ -190,7 +196,7 @@ def snapshot():
 def infer(rows):
     from peft import PeftModel
 
-    from lora.studies.crossfit import base_model
+    from lora.crossfit import base_model
     from lora.training import score
 
     info = load(ROOT / "data/stats.json")

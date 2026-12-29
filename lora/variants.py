@@ -8,7 +8,7 @@ from shutil import copytree
 import numpy as np
 from sklearn.metrics import f1_score
 
-from lora.common import CFG, align, read, save
+from lora.data import CFG, align, read, save
 from lora.evaluation import compare, ensemble, load, probabilities, write_csv
 
 SOURCE = Path("runs/lambda1")

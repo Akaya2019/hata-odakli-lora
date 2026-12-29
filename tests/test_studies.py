@@ -4,20 +4,18 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from lora.common import read, save
-from lora.data import key
-from lora.studies.capacity import ROOT, decisions
-from lora.studies.crossfit import (
+from lora.crossfit import (
     FOLDS,
     errors,
     inner_predictions,
     partitions,
     split_folds,
 )
-from lora.studies.expanded import members, verify_data
-from lora.studies.seeds import SEEDS, locations, summarize
-from lora.studies.stacking import crossfit, folds, weight_grid
-from lora.studies.variants import error_score
+from lora.data import key, read, save
+from lora.expanded import members, verify_data
+from lora.repeats import RANK_ROOT, SEEDS, decisions, locations, summarize
+from lora.stacking import crossfit, folds, weight_grid
+from lora.variants import error_score
 
 
 class CrossFitTests(unittest.TestCase):
@@ -113,11 +111,11 @@ class DataComparison(unittest.TestCase):
 class RankComparison(unittest.TestCase):
     def test_locations(self):
         for seed in SEEDS:
-            paths = locations(seed, ROOT)
+            paths = locations(seed, RANK_ROOT)
             self.assertEqual(len({p[0] for p in paths.values()}), 1)
             distinct = {f for p in paths.values() for f in p}
             self.assertEqual(len(distinct), 7)
-            self.assertTrue(all(f.is_relative_to(ROOT / str(seed)) for f in distinct))
+            self.assertTrue(all(f.is_relative_to(RANK_ROOT / str(seed)) for f in distinct))
             self.assertTrue(distinct.isdisjoint(f for p in locations(seed).values() for f in p))
 
     def test_rules(self):

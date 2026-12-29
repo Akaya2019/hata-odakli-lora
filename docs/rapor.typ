@@ -4,7 +4,7 @@
   title:[Hata Odaklı Ardışık LoRA Eğitimi],
   authors: ((name:"Ali Kaya", department:[BLM5109 Kolektif Öğrenme], organization:[Yıldız Teknik Üniversitesi], location:[İstanbul, Türkiye]),),
   paper-size:"a4",
-  abstract:[Önceki LoRA adaptörlerinin yanlış yanıtladığı sorulara daha yüksek eğitim ağırlığı vermek topluluk doğruluğunu artırır mı? Bağımsız ve hata odaklı üçlüleri eşit güncelleme bütçesiyle karşılaştırdık. CommonsenseQA'da Qwen2.5-1.5B ile 1.221 soruda bağımsız üçlü %79,20, hata odaklı üçlü %79,03 doğruluk elde etti. Ayrı 740 soruda üç tekrarın ortalamaları sırasıyla %77,84 ve %77,30 oldu. Qwen3.5-4B ve 9B geliştirme deneylerinde de bağımsız üçlü öndeydi. ARC-Easy'nin dört seçenekli 2.360 test sorusunda Qwen2.5-1.5B temel modelinin doğruluğu %88,64, bağımsız üçlünün %90,56, hata katsayısı 0,5 olan üçlünün %90,59 oldu. Son iki yöntem arasındaki farkın %95 güven aralığı −0,11 ile +0,18 yüzde puandı. Eğitim temel modele göre doğruluğu artırdı. Önceki hatalara ağırlık vermek ise bağımsız eğitime göre tutarlı bir kazanç sağlamadı.],
+  abstract:[Önceki LoRA adaptörlerinin yanlış yanıtladığı sorulara daha yüksek eğitim ağırlığı vermek topluluk doğruluğunu artırır mı? Bağımsız ve hata odaklı üçlüleri eşit güncelleme bütçesiyle karşılaştırdık. CommonsenseQA'da Qwen2.5-1.5B'yi önce 6.000 soruyla eğittik. Resmî doğrulama kümesinin 1.221 sorusunda bağımsız üçlü %79,20, hata odaklı üçlü %79,03 doğruluk elde etti. İkinci deneyde modeli 8.000 soruyla eğittik. Eğitim bölümünden ayırdığımız 740 soruluk iç testte üç tekrarın ortalama doğruluğu bağımsız üçlüde %77,84, hata odaklı üçlüde %77,30 oldu. Qwen3.5-4B ve 9B geliştirme deneylerinde de bağımsız üçlü öndeydi. ARC-Easy'nin dört seçenekli 2.360 test sorusunda Qwen2.5-1.5B temel modelinin doğruluğu %88,64, bağımsız üçlünün %90,56, hata katsayısı 0,5 olan üçlünün %90,59 oldu. Son iki yöntem arasındaki farkın %95 güven aralığı −0,11 ile +0,18 yüzde puandı. Eğitim temel modele göre doğruluğu artırdı. Önceki hatalara ağırlık vermek ise bağımsız eğitime göre tutarlı bir kazanç sağlamadı.],
   index-terms: ([LoRA], [kolektif öğrenme], [örnek ağırlıklandırma], [çoktan seçmeli soru yanıtlama])
 )
 
@@ -25,9 +25,13 @@ Boosting fikrinden esinlenen bu çalışmada standart AdaBoost uygulanmaz. Her v
 
 = CommonsenseQA verisi ve puanlama
 
-CommonsenseQA günlük bilgi gerektiren İngilizce sorulardan oluşur \[4\]. Kullanılan dağıtımda \[5\] eğitim bölümünde 9.741, doğrulama bölümünde 1.221, etiketsiz test bölümünde 1.140 soru vardır. Resmî doğrulama bölümünün tamamı proje için son değerlendirme kümesi olarak ayrıldı. Etiketsiz bölüm kullanılmadı.
+CommonsenseQA günlük bilgi gerektiren İngilizce sorulardan oluşur \[4\]. Kullanılan dağıtımda \[5\] eğitim bölümünde 9.741, doğrulama bölümünde 1.221, etiketsiz test bölümünde 1.140 soru vardır. Resmî test sorularının cevap anahtarı açık olmadığı için bu bölümü kullanmadık.
 
-Kimlik ve standartlaştırılmış soru metni kontrolleri, seçenek sırası değişse de aynı metni yakalar. Bir eğitim kaydı çıkarıldı. Kalan eğitim soruları 42 tohumu ile karıştırıldı. İlk 6.000 soru eğitime, sonraki 1.000 soru yöntem seçimine ayrıldı. Bölümler arasında ortak kimlik veya standartlaştırılmış soru yoktu.
+Tekrarlanan bir kaydı çıkardıktan sonra 9.740 eğitim sorusunu 42 tohumuyla karıştırdık. İlk 6.000 soruyla adaptörleri eğittik. Sonraki 1.000 soruyu geliştirme kümesi olarak ayırdık. Her iki deneyde de yöntemleri ve ayarları bu sorularla karşılaştırdık.
+
+*İlk deney.* Ayarları sabitledikten sonra başarıyı resmî doğrulama bölümünün tamamında (1.221 soru) ölçtük.
+
+*İkinci deney (E12).* İlk deneyin sonuçlarını bildiğimiz için yeni bir değerlendirme kümesi ayırdık. Kalan 2.740 sorunun 2.000'ini ilk 6.000 eğitim sorusuna ekledik. Son 740 soruyu yalnızca iç test için kullandık. Bu sorular eğitim ve yöntem seçimi dışında kaldı.
 
 Qwen2.5-1.5B-Instruct \[6\] her soruda aynı İngilizce yönergeyi ve beş şıkkı sohbet şablonunda alır. En uzun girdi 138 tokendır. Tüm girdilerde A–E cevapları aynı önekten sonra sırasıyla 32–36 kimlikli tek tokenla kodlandı. Son geçerli konumun beş çıktısına softmax uygulanır. Bu dağılım şıklarla sınırlıdır. Kalibrasyon varsayılmaz.
 
@@ -55,7 +59,7 @@ Geliştirmede E3 792, E4 ise 789 soruyu doğru yanıtladı. E4, E3'ün 7 hatası
 
 Kayıp, cevap eşlemesi ve ağırlık kontrolleri tekrarlandıktan sonra yalnızca $lambda$ değeri 1'e indirildi. Ortak başlangıç ve kontrol sonuçları korundu. B için yanlışların doğrulara göre ağırlığı üç kattan iki kata düştü. C'de önceki hata sayılarına göre 4.439, 531 ve 1.030 soru sırasıyla 0,822, 1,234 ve 1,645 ağırlık aldı. E4 geliştirmede 794 doğruya ulaştı. E3'e göre yedi kazanım ve beş kayıp getiren bu ayar son değerlendirmeden önce sabitlendi.
 
-= Qwen2.5 ile ilk değerlendirme
+= Qwen2.5 ile resmî doğrulama sonuçları
 
 #figure(table(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),inset:4pt,
   [*Yöntem*],[*Gel. %*],[*Doğru*],[*Son %*],[*Makro F1*],
@@ -64,7 +68,7 @@ Kayıp, cevap eşlemesi ve ağırlık kontrolleri tekrarlandıktan sonra yalnız
   [E2 Üç epoch],[80,2],[959],[78,54],[0,7852],
   [E3 Bağımsız],[79,2],[967],[79,20],[0,7918],
   [E4 Hata odaklı],[79,4],[965],[79,03],[0,7902]),
-  caption:[Geliştirme ve son değerlendirme. Doğru sayısı ve makro F1 son 1.221 soruya aittir.])
+  caption:[Gel. % sütunu 1.000 geliştirme sorusundaki doğruluğu gösterir. Diğer ölçümler 1.221 resmî doğrulama sorusuna aittir.])
 
 E4, E0'a göre 115 ek doğru cevap verdi. Bu 9,42 yüzde puanlık artışın tamamını yeniden ağırlıklandırmaya bağlamak mümkün değildir. E3 tek adaptör A'yı 16, üç epoch eğitilen E2'yi 8 soru geçti. E4 ile E3 farkı ise $100 times (965-967)/1221 = -0.164$ yüzde puandır. Farklar yuvarlanmamış değerlerden hesaplandı.
 
@@ -75,7 +79,7 @@ E4, E0'a göre 115 ek doğru cevap verdi. Bu 9,42 yüzde puanlık artışın tam
 [A],[951],[951],[B],[968],[957],[C],[959],[940],
 [A+B ortalaması],[963],[961],[A+B+C ortalaması],[967],[965],
 [Üç adaptör de yanlış],[214],[205]),
-caption:[Tekil ve birleşik doğru sayıları ile ortak hata sayısı.])
+caption:[Resmî doğrulama kümesinde (1.221 soru) tekil ve birleşik doğru sayıları ile ortak hata sayısı.])
 
 Hata odaklı B, A'nın 48 hatasını giderdi ve 42 doğrusunu bozdu. C, B'ye göre 45 hatayı düzeltti ve 62 doğruyu bozdu. Saç için kullanılmayan yuvarlak fırçanın neye örnek olduğu sorusunda E3 “hair brush” derken E4 doğru seçenek “art supplies” yanıtını verdi. Kitapların nerede okunabileceği sorusunda E3 doğru seçenek “table”ı işaretledi, E4 “shelf”i seçti.
 
@@ -91,7 +95,7 @@ E10'da 42–44, 52–54 ve 62–64 tohum grupları kullanıldı. Her üçlüde i
   [6.000, $r=16$],[79,57 ± 0,15],[79,17 ± 0,21],[79,57 ± 0,21],
   [8.000, $r=8$],[*80,27 ± 0,38*],[—],[80,00 ± 0,10],
   [8.000, oy],[80,20 ± 0,20],[—],[*80,23 ± 0,15*]),
-  caption:[Geliştirmede doğruluk (%) ± örnek standart sapması. İlk üç satır olasılık ortalaması, son satır rank 8 çoğunluk oyudur. Çizgi denenmeyen koşulu gösterir.])
+  caption:[1.000 geliştirme sorusunda doğruluk (%) ± örnek standart sapması. İlk üç satır olasılık ortalaması, son satır rank 8 çoğunluk oyudur. Çizgi denenmeyen koşulu gösterir.])
 
 *Eğitim hatasının kestirimi (E9).* Adaptörün eğitimde gördüğü sorulardaki hatası, yeni sorulardaki zorluğu olduğundan düşük gösterebilir. E9, $lambda=1$ kullandı. Üç katlı çapraz tahminde her sorunun hata bilgisi o soruyu görmeyen yardımcı adaptörlerden üretildi. C'nin geçmişini oluştururken B'nin ağırlıkları da iç bölmelerde hesaplandı. Yardımcı eğitimlerle 1.125 yerine 3.000 güncelleme gerekti. Ortalama süre 539,25 saniyeye çıktı. %79,20 doğruluk, daha ucuz bağımsız kontrolün altında kaldı.
 
@@ -101,11 +105,11 @@ E10'da 42–44, 52–54 ve 62–64 tohum grupları kullanıldı. Her üçlüde i
 
 = İkinci değerlendirme protokolü
 
-İlk değerlendirme sonuçları bilindiğinden yeni yöntemler için ayrı bir bölüm kullanıldı. Karıştırılmış eğitim kaynağında ilk 7.000 sorudan sonra gelen 2.000 soru E12 eğitimine eklendi. Kalan 740 sorunun kimlikleri ve dosya özetleri eğitim öncesinde sabitlendi. Eğitim, geliştirme, ilk değerlendirme ve bu bölüm arasında ortak kimlik veya standartlaştırılmış soru metni bulunmadı.
+İç testteki 740 sorunun kimliklerini ve dosya özetlerini eğitimden önce sabitledik. Eğitim, geliştirme, resmî doğrulama ve iç test kümeleri arasında ortak kimlik veya standartlaştırılmış soru metni bulmadık. Eğitim boyutu, hata katsayısı ve değerlendirme soruları değiştiği için iki deneyin doğruluklarını doğrudan karşılaştırmıyoruz.
 
 Önceden kaydedilen ana ölçüt, üç tohum grubundaki E6 ve E3 doğruluk farklarının olasılık ortalaması kuralı altında ortalamasıdır. Çoğunluk oyu ikincil karşılaştırmadır. Model, veri bölümleri ve analiz kodu puanlamadan önce sabitlendi. Her grubun şık tahminleri ayrı hesaplandı. Farkın %95 güven aralığı için her sorunun üç gruptaki eşlenmiş doğruluk farkı ortalandı. Ardından 740 soru yerine koyarak 20.000 kez yeniden örneklendi ve dağılımın %2,5 ve %97,5 yüzdelikleri alındı. Bu aralık, seçilen üç tohum grubu sabitken sorulardan kaynaklanan belirsizliği ölçer.
 
-= Qwen2.5 ile ikinci değerlendirme
+= Qwen2.5 ile iç test sonuçları
 
 #figure(table(columns:(1fr,auto,auto,auto,auto),align:(left,right,right,right,right),inset:3.3pt,
 [*Yöntem*],[*42–44*],[*52–54*],[*62–64*],[*Ort. % ± ss*],
@@ -113,7 +117,7 @@ E10'da 42–44, 52–54 ve 62–64 tohum grupları kullanıldı. Her üçlüde i
 [E6 ortalama],[571],[570],[575],[77,30 ± 0,36],
 [E3 oy],[575],[574],[575],[77,66 ± 0,08],
 [E6 oy],[574],[574],[571],[77,43 ± 0,23]),
-caption:[740 soruda doğru sayıları ve gruplar arası değişim.])
+caption:[E12 iç testinde aynı 740 soruda üç tekrarın doğru sayıları.])
 
 E6 üç grupta da E3'ten dört soru az bildi. Ana fark −0,54 yüzde puandı (%95 güven aralığı −0,99 ile −0,14). Ortalama makro F1 değerleri E3 için 0,7785 ve E6 için 0,7731 oldu. Çoğunluk oyunda E6'nın farkı −0,23 puandı (−0,72 ile +0,23). Bu ikinci aralık sıfırı içerir. Oylamada geliştirme kümesindeki küçük E6 avantajı yeni sorularda korunmadı.
 
@@ -148,7 +152,7 @@ Aynı grupta üç üyenin birlikte yanıldığı soru sayısı 139'dan 133'e ind
 [*Model*],[*E0*],[*E1*],[*E2*],[*E3*],[*E4*],[*E6*],
 [4B],[751],[*821*],[812],[818],[814],[814],
 [9B],[805],[849],[830],[*850*],[847],[849]),
-caption:[Qwen3.5 ilk grubunda doğru sayısı (1.000 soru). Üçlüler olasılık ortalamasını kullanır.])
+caption:[Qwen3.5 ilk grubunda doğru sayısı (1.000 geliştirme sorusu). Üçlüler olasılık ortalamasını kullanır.])
 
 Üç turluk E2, tek turluk E1'e göre 4B'de dokuz, 9B'de 19 doğru kaybetti. E2'den bağımsız üçlüye geçiş 4B'de 37 hatayı düzeltti ve 31 doğru yanıtı bozdu. 9B'de karşılık gelen sayılar 49 ve 29 oldu. Böylece E3 aynı güncelleme bütçesinde E2'yi sırasıyla 0,6 ve 2,0 yüzde puan geçti. E3'ün tek turluk E1'e göre farkı ise −0,3 ve +0,1 puandı.
 
@@ -229,7 +233,7 @@ Qwen3.5'te E3, E4 ve E6 için ortalama eğitim ve gerekli yeniden puanlama süre
 
 ARC-Easy'de E1, E3 ve E6 için ortalama eğitim süreleri sırasıyla 29,2, 84,2 ve 107,5 saniye, soru başına test süreleri 5,4, 16,5 ve 16,1 ms oldu. E6 süresi eğitim sorularını yeniden puanlamayı içerir. E1, E6'ya yakın bir doğruluğa yaklaşık üçte bir çıkarım süresinde ulaştı.
 
-Değerlendirme şık harfine dayanır. İlk 1.221 sorunun 24'ünde, sonraki 740 sorunun 15'inde bir şık metni birden fazla harfte bulunur. İlk bölümde “healthy” hem A hem E konumundadır. Etiket A olan bu soruda E3 doğru, aynı metni E ile seçen E4 yanlış sayıldı. İkinci bölümde çikolataya direnmenin nasıl olacağı sorusunda “hard” kabul edilirken “difficult” reddedildi. Bu tür örnekler, küçük farkların anlamsal olarak yorumlanmasını sınırlar. Puanlama kuralı sonuçlara göre değiştirilmedi.
+Değerlendirme şık harfine dayanır. Resmî doğrulamadaki 1.221 sorunun 24'ünde, iç testteki 740 sorunun 15'inde bir şık metni birden fazla harfte bulunur. İlk bölümde “healthy” hem A hem E konumundadır. Etiket A olan bu soruda E3 doğru, aynı metni E ile seçen E4 yanlış sayıldı. İkinci bölümde çikolataya direnmenin nasıl olacağı sorusunda “hard” kabul edilirken “difficult” reddedildi. Bu tür örnekler, küçük farkların anlamsal olarak yorumlanmasını sınırlar. Puanlama kuralı sonuçlara göre değiştirilmedi.
 
 Geliştirme kümesinin tekrar kullanılması seçim yanlılığına yol açabilir. CommonsenseQA’daki iki son değerlendirme farklı sorular içerdiği için aralarındaki doğruluk farkı ek verinin etkisini ölçmez. Bulgular iki çoktan seçmeli veri kümesi ve az sayıda eğitim başlangıcıyla sınırlıdır. Veri kümeleri arasında eğitim boyutu ve şık sayısı da değiştiği için farkın nedenini tek başına soru türüne bağlayamayız. Qwen3.5 sonuçları bağımsız bir son değerlendirmeyle doğrulanmadı. Açık soruların ön eğitimde görülmüş olması dışlanamaz.
 

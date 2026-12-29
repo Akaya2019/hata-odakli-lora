@@ -10,9 +10,9 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
 from transformers import AutoModelForCausalLM
 
-from lora.common import CFG, align, read, save
+from lora.data import CFG, align, read, save
 from lora.evaluation import compare, ensemble, load, probabilities, write_csv
-from lora.studies.seeds import SEEDS, locations, summarize
+from lora.repeats import SEEDS, locations, summarize
 from lora.training import fresh, score, train, weights
 
 ROOT = Path("runs/E9")

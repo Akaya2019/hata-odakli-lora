@@ -7,9 +7,9 @@ import numpy as np
 from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
 
-from lora.common import read, save
+from lora.data import read, save
 from lora.evaluation import compare, probabilities, write_csv
-from lora.studies.seeds import SEEDS, locations
+from lora.repeats import SEEDS, locations
 
 ROOT = Path("runs/E11")
 METHODS = ("E3", "E4", "E6", "E9")

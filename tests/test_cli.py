@@ -7,13 +7,15 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from lora.__main__ import CFG, experiment, isolated
-from lora.common import source_files
+from lora.data import source_files
 
 
 class CommandTests(unittest.TestCase):
     def test_results_without_dependencies(self):
         text = subprocess.check_output([sys.executable, "-S", "-m", "lora", "results"], text=True)
         self.assertIn("90.59", text)
+        self.assertIn("doğrulama (1.221)", text)
+        self.assertIn("iç test (740)", text)
         self.assertIn("Qwen3.5-9B", text)
 
     def test_restore_after_failure(self):
@@ -33,4 +35,4 @@ class CommandTests(unittest.TestCase):
         summary.assert_called_once()
 
     def test_snapshot_includes_studies(self):
-        self.assertIn(Path("lora/studies/expanded.py"), source_files())
+        self.assertIn(Path("lora/expanded.py"), source_files())

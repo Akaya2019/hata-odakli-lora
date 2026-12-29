@@ -8,11 +8,42 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
-import pyarrow.parquet as pq
-from transformers import AutoTokenizer
+CFG = json.loads(Path("configs/config.json").read_text())
+LETTERS = "ABCDE"
 
-from lora.common import CFG, LETTERS, save
+
+def save(path, content):
+    path = Path(path)
+    if isinstance(content, list):
+        text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in content)
+    else:
+        text = json.dumps(content, indent=2, ensure_ascii=False)
+    if path.exists():
+        if path.read_text() != text:
+            raise FileExistsError(path)
+        return
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text)
+    tmp.rename(path)
+
+
+def read(path):
+    return [json.loads(line) for line in Path(path).read_text().splitlines()]
+
+
+def align(rows, predictions):
+    index = {p["id"]: p for p in predictions}
+    if len(index) != len(predictions) or set(index) != {r["id"] for r in rows}:
+        raise ValueError("Kimlikler eksik, fazla veya yinelenmiş")
+    ordered = [index[r["id"]] for r in rows]
+    for r, p in zip(rows, ordered):
+        if r["choices"] != p["choices"] or r["y"] != p["y"]:
+            raise ValueError(r["id"])
+    return ordered
+
+
+def source_files():
+    return sorted(Path("lora").rglob("*.py"))
 
 
 def fetch(repo, version, name, dest):
@@ -127,6 +158,10 @@ def encode(tok, row, candidates, answer_prefix="", **template_options):
 
 
 def prepare():
+    import numpy as np
+    import pyarrow.parquet as pq
+    from transformers import AutoTokenizer
+
     Path("data").mkdir(exist_ok=True)
     tok = AutoTokenizer.from_pretrained("weights", local_files_only=True)
     candidates = [tok.encode(c, add_special_tokens=False)[0] for c in LETTERS]

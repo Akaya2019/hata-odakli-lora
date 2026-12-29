@@ -3,9 +3,9 @@ from pathlib import Path
 
 import numpy as np
 
-from lora.common import read
+from lora.data import read
 from lora.evaluation import load
-from lora.models.qwen_results import METHODS, ROOT
+from lora.qwen import METHODS, ROOT
 
 
 class Qwen35Tests(unittest.TestCase):
@@ -59,7 +59,7 @@ class Qwen35Tests(unittest.TestCase):
         import csv
         from statistics import mean, stdev
 
-        from lora.models.qwen_results import OUT, SEEDS
+        from lora.qwen import OUT, SEEDS
 
         if not (OUT / "summary.csv").exists():
             self.skipTest("Tohum tekrarları henüz tamamlanmadı")

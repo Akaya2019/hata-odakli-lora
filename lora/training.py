@@ -12,7 +12,7 @@ from peft import LoraConfig, PeftModel, get_peft_model
 from torch.nn import functional as F
 from transformers import AutoModelForCausalLM
 
-from lora.common import CFG, align, read, save
+from lora.data import CFG, align, read, save
 
 # Ad -> seed farkı, epoch sayısı, hata geçmişi
 PLAN = {
