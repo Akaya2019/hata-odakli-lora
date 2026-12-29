@@ -65,6 +65,7 @@ secrets*.json
 !/docs/sunum_guven_araliklari.png
 !/docs/arc_easy.md
 !/docs/literatur.md
+!/docs/deneyler.md
 !/docs/ieee/
 /docs/ieee/*
 !/docs/ieee/lib.typ
