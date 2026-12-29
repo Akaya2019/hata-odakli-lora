@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dataset": "tau/commonsense_qa",
+  "data_revision": "94630fe30dad47192a8546eb75f094926d47e155",
+  "train": 6000,
+  "dev": 1000,
+  "split_seed": 42,
+  "seed": 42,
+  "lambda": 1,
+  "rank": 8,
+  "alpha": 16,
+  "dropout": 0.05,
+  "targets": [
+    "q_proj",
+    "v_proj"
+  ],
+  "lr": 0.0001,
+  "micro": 16,
+  "accum": 1,
+  "eval_batch": 16,
+  "save_every": 50
+}

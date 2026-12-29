@@ -1,0 +1,1 @@
+[charged-ieee 0.1.4](https://typst.app/universe/package/charged-ieee/) Typst konferans şablonundan alındı. Türkçe başlıklar ve yerel Liberation yazı tipleri için lib.typ uyarlandı. Lisans LICENSE dosyasındadır.
