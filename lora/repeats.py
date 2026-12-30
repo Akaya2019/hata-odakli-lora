@@ -224,7 +224,7 @@ def evaluate(seed, method, rank, train, dev):
 
 
 def measure(seed, method, rank, folders, dev, output):
-    """E12 ve E13 için ortak geliştirme ölçümleri."""
+    """E12 ve E13 için ortak doğrulama ölçümleri."""
     fits = [load(f / "training.json") for f in folders]
     for folder, fit in zip(folders, fits):
         adapter = load(folder / "adapter/adapter_config.json")

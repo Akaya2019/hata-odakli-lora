@@ -178,7 +178,7 @@ def run(root, name, stage, smoke):
         {"config": CFG, "smoke": smoke, "dtype": "bf16", "scheduler": "constant"},
     )
     if stage == "final" and (smoke or not (root / "frozen.json").exists()):
-        raise ValueError("Önce geliştirme sonuçlarını inceleyip ayarları sabitle")
+        raise ValueError("Önce doğrulama sonuçlarını inceleyip ayarları sabitle")
     if stage == "final":
         from lora.evaluation import snapshot
 

@@ -1,4 +1,4 @@
-"""E6–E8 için hata tanımları ve geliştirme karşılaştırması."""
+"""E6–E8 için hata tanımları ve doğrulama karşılaştırması."""
 
 import json
 from itertools import combinations
@@ -249,7 +249,7 @@ def reuse(source, target):
     if settings["smoke"] or {**old, "lambda": CFG["lambda"]} != CFG:
         raise ValueError("Yalnız lambda değiştirilebilir")
     if (src / "frozen.json").exists():
-        raise ValueError("Son değerlendirme öncesinde varyant seçilmeli")
+        raise ValueError("Test öncesinde varyant seçilmeli")
     dst.mkdir()
     settings["config"] = CFG
     save(dst / "settings.json", settings)

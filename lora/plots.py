@@ -29,7 +29,7 @@ def variants():
     fig.text(
         0.035,
         0.815,
-        f"Geliştirme kümesi   /   1.000 soru   /   E3 bağımsız üçlü   {results[0]['correct']} doğru",
+        f"Doğrulama kümesi   /   1.000 soru   /   E3 bağımsız üçlü   {results[0]['correct']} doğru",
         color="#415969",
         size=11,
     )
@@ -99,7 +99,7 @@ def e10():
     fig.text(
         0.04,
         0.90,
-        "LoRA topluluklarının geliştirme doğruluğu",
+        "LoRA topluluklarının doğrulama kümesindeki doğruluk",
         fontsize=18,
         weight="bold",
         color=ink,
@@ -179,7 +179,7 @@ def e9():
     fig.text(
         0.035,
         0.814,
-        "1.000 geliştirme sorusu ve üç eğitim tohumu grubu. Her üçlü aynı A adaptörünü kullanıyor.",
+        "1.000 doğrulama sorusu ve üç eğitim tohumu grubu. Her üçlü aynı A adaptörünü kullanıyor.",
         size=11,
         color=ink,
     )
@@ -204,7 +204,7 @@ def e9():
             left += width
         cost.text(left + 0.15, i, fmt(left), va="center", color=ink)
     ax.text(1.03, 1.05, "Ort.", transform=ax.transAxes, weight="bold", color=ink)
-    ax.set_title("Geliştirme doğruluğu (%)", loc="left", weight="bold", color=ink, pad=13)
+    ax.set_title("Doğrulama kümesindeki doğruluk (%)", loc="left", weight="bold", color=ink, pad=13)
     cost.set_title("Ortalama süre (dakika)", loc="left", weight="bold", color=ink, pad=13)
     for a in (ax, cost):
         a.set(yticks=range(4), ylim=(3.55, -0.6))
@@ -240,7 +240,7 @@ def e9():
     fig.text(
         0.035,
         0.048,
-        "Süreler ortak A eğitimini ve ağırlık hesaplamak için gereken puanlamaları içerir. Model yükleme ve geliştirme çıkarımı hariçtir.",
+        "Süreler ortak A eğitimini ve ağırlık hesaplamak için gereken puanlamaları içerir. Model yükleme ve doğrulama çıkarımı hariçtir.",
         size=9,
         color=ink,
     )
@@ -318,7 +318,7 @@ def e13():
     fig.text(
         0.04,
         0.81,
-        "Her hücre aynı 1.000 geliştirme sorusunda rank 16 ile rank 8 arasındaki farkı gösterir.",
+        "Her hücre aynı 1.000 doğrulama sorusunda rank 16 ile rank 8 arasındaki farkı gösterir.",
         fontsize=11,
         color=ink,
     )
@@ -413,7 +413,7 @@ def q35():
         yticks=np.arange(3), yticklabels=names[2:], xlim=(0, 170), xlabel="Yanlış cevap sayısı"
     )
     for ax, title in zip(
-        axes, ["1.000 geliştirme sorusunda doğruluk", "9B topluluklarının yanlış cevapları"]
+        axes, ["1.000 doğrulama sorusunda doğruluk", "9B topluluklarının yanlış cevapları"]
     ):
         ax.invert_yaxis()
         ax.set_title(title, weight="bold", pad=15)

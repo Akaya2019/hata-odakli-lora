@@ -48,12 +48,12 @@ def results():
 
     print(f"{'Doğruluk (%)':35}      E3      E4      E6")
     show(
-        "CommonsenseQA / doğrulama (1.221)",
+        "Qwen2.5-1.5B / test (1.221)",
         {r["model"]: 100 * float(r["accuracy"]) for r in rows("commonsenseqa/lambda1/metrics.csv")},
     )
     expanded = rows("commonsenseqa/e12/metrics.csv")
     show(
-        "CommonsenseQA / iç test (740)",
+        "Qwen2.5-1.5B / iç test (740)",
         {
             m: mean(
                 float(r["accuracy"]) for r in expanded if r["rule"] == "equal" and r["method"] == m
@@ -62,14 +62,19 @@ def results():
         },
     )
     qwen = rows("commonsenseqa/qwen35/summary.csv")
+    test = rows("commonsenseqa/qwen35/test/summary.csv")
     for key, size in (("q35", "4B"), ("q359", "9B")):
         show(
-            f"Qwen3.5-{size} / geliştirme (1.000)",
+            f"Qwen3.5-{size} / doğrulama (1.000)",
             {
                 r["method"]: float(r["mean_pct"])
                 for r in qwen
                 if r["model"] == key and r["rule"] == "equal"
             },
+        )
+        show(
+            f"Qwen3.5-{size} / test (1.221)",
+            {r["method"]: float(r["mean_pct"]) for r in test if r["model"] == key},
         )
     show(
         "ARC-Easy / resmî test (2.360)",
@@ -146,6 +151,8 @@ def experiment(target, train):
                             qwen.run(key, seed, mode="e2")
             qwen.compare_models(seed, list(qwen.SPECS))
         qwen.summarize()
+        if not train and (qwen.TEST / "protocol.json").exists():
+            qwen.test_report()
     elif target == "variants":
         from . import variants
 
@@ -194,8 +201,8 @@ def main():
         ("report", "Kayıtlı tahminlerden sonuçları hesapla", EXPERIMENTS),
         (
             "final",
-            "Ayarları sabitle ve ayrı değerlendirmeyi çalıştır",
-            ("commonsenseqa", "expanded"),
+            "Ayarları sabitle ve testi çalıştır",
+            ("commonsenseqa", "expanded", "qwen35"),
         ),
     ]:
         commands.add_parser(name, help=help_text).add_argument("target", choices=options)
@@ -230,6 +237,10 @@ def main():
     elif args.command == "final":
         if args.target == "commonsenseqa":
             final()
+        elif args.target == "qwen35":
+            from . import qwen
+
+            qwen.final()
         else:
             from . import expanded
 

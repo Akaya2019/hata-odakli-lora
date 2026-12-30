@@ -2,6 +2,7 @@
 
 import csv
 import gc
+import hashlib
 import json
 from pathlib import Path
 from statistics import mean, stdev
@@ -18,6 +19,7 @@ from transformers import (
 )
 
 from lora.data import CFG, LETTERS, align, encode, read, save, verify
+from lora.data import key as question_key
 from lora.evaluation import compare, load, probabilities, write_csv
 from lora.repeats import decisions
 from lora.training import PLAN, fresh, last_logits, score, train, weights
@@ -410,3 +412,148 @@ def summarize():
         ("paired", paired),
     ):
         write_csv(OUT / f"{name}.csv", rows)
+
+
+TEST = OUT.parent / "test"
+TEST_METHODS = {**METHODS, "E2": ["long"]}
+
+
+def test_members():
+    for seed in SEEDS:
+        for method, names in TEST_METHODS.items():
+            if seed == 42 or method not in ("E0", "E2"):
+                yield seed, method, names
+
+
+def freeze_test():
+    """Aynı soru ve adaptörlerle devam edildiğini puanlamadan önce doğrula."""
+    files = [Path("data/final.jsonl"), Path("configs/q35.json")]
+    rows = read(files[0])
+    assert len(rows) == 1221
+    for key, spec in SPECS.items():
+        root = ROOT / key
+        verify(root / "weights", spec)
+        files.extend(
+            [
+                root / "data/stats.json",
+                root / "weights/tokenizer.json",
+                root / "weights/chat_template.jinja",
+                root / "weights/config.json",
+            ]
+        )
+        all_rows = rows.copy()
+        for split, n in (("train", 6000), ("dev", 1000)):
+            path = root / "data" / f"{split}.jsonl"
+            files.append(path)
+            other = read(path)
+            assert len(other) == n
+            all_rows.extend(other)
+        assert len({r["id"] for r in all_rows}) == len(all_rows)
+        assert len({question_key(r) for r in all_rows}) == len(all_rows)
+        for seed in SEEDS:
+            path = root / str(seed) / "settings.json"
+            files.append(path)
+            cfg = load(path)["config"]
+            assert cfg["seed"] == seed and cfg["revision"] == spec["revision"]
+            assert cfg["eval_batch"] == 8 and cfg["nf4"] == (key == "q359")
+        for seed, method, names in test_members():
+            if method == "E0":
+                continue
+            for name in names:
+                folder = root / str(seed) / name / "adapter"
+                files.extend([folder / "adapter_model.safetensors", folder / "adapter_config.json"])
+    TEST.mkdir(parents=True, exist_ok=True)
+    save(
+        TEST / "protocol.json",
+        {
+            "methods": TEST_METHODS,
+            "seeds": SEEDS,
+            "rule": "equal",
+            "n": len(rows),
+            "sha256": {
+                str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(files))
+            },
+        },
+    )
+    return rows
+
+
+def test_model(key, rows):
+    root = ROOT / key
+    info = load(root / "data/stats.json")
+    assert not info["enable_thinking"]
+    tok = AutoTokenizer.from_pretrained(root / "weights", local_files_only=True)
+    for row in rows:
+        row["tokens"] = encode(tok, row, info["candidates"], enable_thinking=False)
+    base = None
+    for seed, _, names in test_members():
+        for name in names:
+            folder = root / str(seed) / name
+            if (folder / "test.json").exists():
+                probabilities(rows, folder, "test")
+                continue
+            if base is None:
+                CFG.update(load(root / "42/settings.json")["config"])
+                base = load_base(root)
+                validate(base, rows[0], info)
+            print("Test", folder, flush=True)
+            if name == "base":
+                score(base, folder, rows, info, "test")
+            else:
+                model = PeftModel.from_pretrained(base, folder / "adapter")
+                score(model, folder, rows, info, "test")
+                base = model.unload()
+                del model
+
+
+def final():
+    rows = freeze_test()
+    for key in SPECS:
+        gc.collect()
+        torch.cuda.empty_cache()
+        test_model(key, rows)
+    test_report()
+
+
+def test_report():
+    rows = read("data/final.jsonl")
+    gold = np.array([r["y"] for r in rows])
+    assert len(rows) == 1221
+    summary, pairs = [], []
+    for key in SPECS:
+        scores = {m: [] for m in TEST_METHODS}
+        for seed, method, names in test_members():
+            folder = ROOT / key / str(seed)
+            vectors = [probabilities(rows, folder / name, "test") for name in names]
+            pred = np.mean(vectors, axis=0).argmax(1)
+            scores[method].append((pred == gold).astype(int))
+        for method in sorted(scores):
+            correct = np.array(scores[method]).sum(axis=1)
+            pct = 100 * correct / len(rows)
+            summary.append(
+                dict(
+                    model=key,
+                    method=method,
+                    n=len(rows),
+                    n42=correct[0],
+                    n52=correct[1] if len(pct) > 1 else "",
+                    n62=correct[2] if len(pct) > 1 else "",
+                    mean_pct=mean(pct),
+                    sd_pp=stdev(pct) if len(pct) > 1 else "",
+                )
+            )
+        for method in ("E4", "E6"):
+            delta = np.subtract(scores[method], scores["E3"])
+            lo, hi = interval(delta)
+            pairs.append(
+                dict(
+                    model=key,
+                    method=method,
+                    reference="E3",
+                    mean_pp=delta.mean() * 100,
+                    low_pp=lo,
+                    high_pp=hi,
+                )
+            )
+    write_csv(TEST / "summary.csv", summary)
+    write_csv(TEST / "paired.csv", pairs)

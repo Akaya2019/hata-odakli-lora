@@ -14,7 +14,8 @@ class CommandTests(unittest.TestCase):
     def test_results_without_dependencies(self):
         text = subprocess.check_output([sys.executable, "-S", "-m", "lora", "results"], text=True)
         self.assertIn("90.59", text)
-        self.assertIn("doğrulama (1.221)", text)
+        self.assertEqual(text.count("/ test (1.221)"), 3)
+        self.assertEqual(text.count("doğrulama (1.000)"), 2)
         self.assertIn("iç test (740)", text)
         self.assertIn("Qwen3.5-9B", text)
 

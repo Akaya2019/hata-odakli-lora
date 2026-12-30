@@ -85,3 +85,49 @@ class Qwen35Tests(unittest.TestCase):
                 scores.append(correct / 10)
             self.assertAlmostEqual(mean(scores), float(r["mean_pct"]))
             self.assertAlmostEqual(stdev(scores), float(r["sd_pp"]))
+
+    def test_published_test_scores(self):
+        import csv
+        from statistics import mean, stdev
+
+        folder = Path("results/commonsenseqa/qwen35/test")
+        with (folder / "summary.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 12)
+        means = {}
+        for row in rows:
+            self.assertEqual(int(row["n"]), 1221)
+            counts = [int(row[k]) for k in ("n42", "n52", "n62") if row[k]]
+            self.assertEqual(len(counts), 1 if row["method"] in ("E0", "E2") else 3)
+            rates = [100 * n / 1221 for n in counts]
+            self.assertAlmostEqual(mean(rates), float(row["mean_pct"]))
+            if len(rates) > 1:
+                self.assertAlmostEqual(stdev(rates), float(row["sd_pp"]))
+            means[row["model"], row["method"]] = mean(rates)
+        with (folder / "paired.csv").open() as f:
+            pairs = list(csv.DictReader(f))
+        self.assertEqual(len(pairs), 4)
+        for row in pairs:
+            diff = means[row["model"], row["method"]] - means[row["model"], "E3"]
+            self.assertAlmostEqual(diff, float(row["mean_pp"]))
+
+    def test_predictions_against_test_table(self):
+        import csv
+
+        from lora.qwen import TEST, test_members
+
+        if not (TEST / "summary.csv").exists():
+            self.skipTest("Test tahminleri yok")
+        with (TEST / "summary.csv").open() as f:
+            results = {(r["model"], r["method"]): r for r in csv.DictReader(f)}
+        gold = read("data/final.jsonl")
+        self.assertEqual(len(gold), 1221)
+        for model in ("q35", "q359"):
+            for seed, method, names in test_members():
+                batches = [read(ROOT / model / str(seed) / n / "test.jsonl") for n in names]
+                correct = 0
+                for row, *members in zip(gold, *batches, strict=True):
+                    self.assertTrue(all(p["id"] == row["id"] for p in members))
+                    scores = [sum(v) for v in zip(*(p["p"] for p in members), strict=True)]
+                    correct += scores.index(max(scores)) == row["y"]
+                self.assertEqual(correct, int(results[model, method][f"n{seed}"]))
