@@ -244,29 +244,41 @@ Qwen2.5-1.5B’yi 2.227 fen sorusuyla eğittik. Dört seçenekli 2.360 test soru
 #take[Tek LoRA da hata odaklı üçlüye çok yakın bir sonuç aldı.]
 #source[Proje raporu, Tablo XIII. Temel modeli bir kez ölçtük. Diğer sonuçlar üç tekrarın ortalamasıdır. Doğrulama için 567 ayrı soru kullandık.]
 #pagebreak()
-#title[Hata ağırlığı test doğruluğunu nasıl etkiledi?]
-Hata katsayısı 0,5 olan üçlünün doğruluğundan bağımsız üçlünün doğruluğunu çıkardık. Çizgiler %95 güven aralığını gösteriyor.
-#block(width:100%,height:235pt)[
-  #word(0,6,235,[Veri kümesi ve model],n:17,strong:true)
-  #word(232,6,64,align(right)[Fark],n:17,strong:true)
-  #word(340,6,265,[Bağımsız üçlü önde],n:17,strong:true)
-  #word(630,6,208,[Hata odaklı üçlü önde],n:17,c:green,strong:true)
-  #for i in range(7) {
-    let x=335+76*i
-    bar(x,36,if i==5 {2} else {1},156,if i==5 {ink} else {guide})
-    word(x - 30,201,60,align(center,("−1,0","−0,8","−0,6","−0,4","−0,2","0","+0,2").at(i)),n:16)
-  }
-  #for (i,t) in (("CommonsenseQA 1,5B",-0.991,-0.541,-0.135,"−0,54"),("CommonsenseQA 4B",-0.355,-0.082,0.164,"−0,08"),("CommonsenseQA 9B",-0.628,-0.218,0.191,"−0,22"),("ARC-Easy 1,5B",-0.11,0.028,0.18,"+0,03")).enumerate() {
-    let y=54+40*i
-    let c=if i==3 {green} else {ink}
-    word(0,y - 8,226,t.at(0),n:18)
-    word(212,y - 8,84,align(right,t.at(4)),n:18,c:c,strong:true)
-    bar(715+380*t.at(1),y - 1.5,380*(t.at(3) - t.at(1)),3,c)
-    dot(715+380*t.at(2),y,c)
-  }
-]
-#text(weight:"bold",size:22pt,fill:green)[4B ve 9B’de fark küçük ve her iki güven aralığı da sıfırı içeriyor.]
-#source[Proje raporu, Bölüm X, XIII ve XIV. Farklar yüzde puandır. CommonsenseQA’da 1,5B için 740, 4B ve 9B için 1.221, ARC-Easy’de 2.360 soru kullandık.]
+#let legend-ci() = {
+  dot(9,67,green)
+  word(27,59,810,[*Nokta* üç tekrarın ortalama doğruluk farkını gösterir (yüzde puan).],n:18)
+  bar(0,94,19,3,green)
+  word(27,87,810,[*Yatay çizgi* %95 güven aralığıdır. Çizgi uzadıkça tahmindeki belirsizlik artar.],n:18)
+  bar(8,113,2.5,20,ink)
+  word(27,115,810,[*Koyu dikey çizgi* sıfır farkı gösterir. Solda bağımsız üçlü, sağda hata odaklı üçlü öndedir.],n:18)
+}
+#let interval(x,y,scale,t) = {
+  let a=x+scale*t.at(0)
+  let b=x+scale*t.at(2)
+  bar(a,y - 1.5,b - a,3,green)
+  bar(a - 1,y - 5,2,10,green)
+  bar(b - 1,y - 5,2,10,green)
+  dot(x+scale*t.at(1),y,green)
+}
+#title[Testte hangi üçlü önde?]
+#legend-ci()
+#word(0,159,228,[Veri kümesi ve model],n:17,strong:true)
+#word(224,159,66,align(right)[E6 − E3],n:17,strong:true)
+#word(316,159,280,[Bağımsız üçlü önde],n:17,strong:true)
+#word(600,159,238,align(right)[Hata odaklı üçlü önde],n:17,strong:true)
+#for (i,t) in ("−1,0","−0,8","−0,6","−0,4","−0,2","0","+0,2","+0,4").enumerate() {
+  let x=320+71*i
+  bar(x - 0.5,184,if i==5 {2.5} else {1},143,if i==5 {ink} else {guide})
+  word(x - 20,336,40,align(center,t),n:16,strong:i==5)
+}
+#for (i,t) in (("CommonsenseQA 1,5B","−0,54",(-0.991,-0.541,-0.135)),("CommonsenseQA 4B","−0,08",(-0.355,-0.082,0.164)),("CommonsenseQA 9B","−0,22",(-0.628,-0.218,0.191)),("ARC-Easy 1,5B","+0,03",(-0.11,0.028,0.18))).enumerate() {
+  let y=201+36*i
+  word(0,y - 8,220,t.at(0),n:18)
+  word(221,y - 8,69,align(right,t.at(1)),n:18,c:green,strong:true)
+  interval(675,y,355,t.at(2))
+}
+#word(0,364,838,[Yalnızca CommonsenseQA 1,5B’de bağımsız üçlü açıkça önde. ARC-Easy’de nokta sağda ama aralık sıfırı içerdiği için üstünlük belirsiz.],n:20,c:green,strong:true)
+#source[Proje raporu, Bölüm X, XIII ve XIV. E6 (hata katsayısı 0,5) ile E3’ü (bağımsız üçlü) karşılaştırdık. CommonsenseQA’da 1,5B için 740, 4B ve 9B için 1.221, ARC-Easy’de 2.360 soru kullandık.]
 #pagebreak()
 #title[Önceki hatalara ağırlık vermek işe yaradı mı?]
 #text(size:30pt,weight:"bold",fill:green)[Eğitimden sonra doğruluk arttı. Hatalara ağırlık vermek bağımsız üçlüye karşı tutarlı bir üstünlük sağlamadı.]
@@ -320,11 +332,36 @@ E3 bağımsız üçlüdür. E4’te hata katsayısı 1, E6’da 0,5’tir. Son s
 
 #pagebreak()
 #set text(size:22pt)
-#title[Ek 4. Doğruluk farklarının güven aralıkları]
-#align(center)[#image("sunum_guven_araliklari.png",width:88%)]
-#text(size:18pt)[Sıfırın solu E3 lehine. Olasılık ortalamasında dört aralık da sıfırı içeriyor.]
-#source[Proje raporu, Tablo IX. Qwen3.5 doğrulama sonuçları. Çoğunluk oyu ikincil analizdir. Çoklu karşılaştırma düzeltmesi uygulamadık.]
-
+#title[Ek 4. Doğrulamada karar kuralının etkisi]
+#legend-ci()
+#word(0,155,178,[Qwen3.5],n:18,strong:true)
+#for (j,h) in ("Olasılık ortalaması","Çoğunluk oyu").enumerate() {
+  let left=148+353*j
+  let zero=left+242
+  word(left,155,337,align(center,h),n:18,strong:true)
+  for (k,v) in ("−1,0","−0,5","0","+0,5").enumerate(){
+    let x=zero+66*(k - 2)
+    bar(x - 0.5,182,if k==2 {2.5} else {1},143,if k==2 {ink} else {guide})
+    word(x - 24,334,48,align(center,v),n:16,strong:k==2)
+  }
+  for (i,t) in (
+    ("4B", "E4 − E3",(-0.77,-0.20,0.33,"−0,20"),(-1.27,-0.60,0.03,"−0,60")),
+    ("4B", "E6 − E3",(-0.70,-0.27,0.17,"−0,27"),(-1.17,-0.63,-0.13,"−0,63")),
+    ("9B", "E4 − E3",(-0.87,-0.33,0.20,"−0,33"),(-0.93,-0.40,0.13,"−0,40")),
+    ("9B", "E6 − E3",(-0.53,-0.07,0.43,"−0,07"),(-0.40,0.03,0.50,"+0,03"))
+  ).enumerate() {
+    let y=199+36*i
+    if j==0 {
+      word(0,y - 8,36,t.at(0),n:18,strong:true)
+      word(43,y - 8,92,t.at(1),n:18)
+    }
+    let data=t.at(2+j)
+    word(left,y - 8,54,align(right,data.at(3)),n:18,c:green,strong:true)
+    interval(zero,y,132,data)
+  }
+}
+#word(0,368,838,[Olasılık ortalamasında dört aralık da sıfırı içeriyor. Çoğunluk oyunda yalnızca 4B’de E6’nın aralığı tamamen solda. Bu karşılaştırmada E3 önde.],n:19.5,c:green,strong:true)
+#source[Proje raporu, Tablo IX. E3 bağımsız üçlüdür. Hata katsayısı E4’te 1, E6’da 0,5’tir. Çoğunluk oyu ikincil analizdir. Çoklu karşılaştırma düzeltmesi uygulamadık.]
 #pagebreak()
 #set text(size:22pt)
 #title[Ek 5. Eğitim ne kadar sürdü?]
