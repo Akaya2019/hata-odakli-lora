@@ -1,6 +1,6 @@
 # ARC-Easy üzerinde hata odaklı LoRA eğitimi
 
-28 Aralık 2026 · Qwen2.5-1.5B-Instruct · RTX 4080 SUPER
+28 Aralık 2026, Qwen2.5-1.5B-Instruct, RTX 4080 SUPER
 
 Hata katsayısı 0,5 olan üçlü (E6), 2.360 test sorusunda temel modelden ortalama 46 soru fazla bildi. Aynı eğitim bütçesine sahip bağımsız üçlüyle (E3) karşılaştırıldığında ise ilk tekrarda bir doğru geride kaldı, sonraki iki tekrarda bir ve iki doğru öne geçti.
 
@@ -45,4 +45,4 @@ Tüm adaptörlerde BF16, rank 8, alfa 16, dropout 0,05, q_proj ve v_proj, sabit 
 
 Tek LoRA'nın ortalama eğitim süresi 29,2 saniye, E3'ün 84,2 saniye ve E6'nın yeniden puanlama dahil 107,5 saniyeydi. Testte soru başına çıkarım E1 için 5,4 ms ve E6 için 16,1 ms sürdü. Bu veri kümesinde maliyet öncelikliyse E1 makul bir seçimdir.
 
-[Yeniden çalıştırma](../README.md#arc-easy) · [Test ölçümleri](../results/arc/test/metrics.csv) · [Eşlenmiş farklar](../results/arc/test/paired.csv) · [Doğrulama](../results/arc/dev/summary.csv)
+[Yeniden çalıştırma](../README.md#arc-easy) | [Test ölçümleri](../results/arc/test/metrics.csv) | [Eşlenmiş farklar](../results/arc/test/paired.csv) | [Doğrulama](../results/arc/dev/summary.csv)

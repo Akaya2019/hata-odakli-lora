@@ -53,7 +53,7 @@ def results():
     )
     expanded = rows("commonsenseqa/e12/metrics.csv")
     show(
-        "Qwen2.5-1.5B / iç test (740)",
+        "Qwen2.5-1.5B / E12 testi (740)",
         {
             m: mean(
                 float(r["accuracy"]) for r in expanded if r["rule"] == "equal" and r["method"] == m

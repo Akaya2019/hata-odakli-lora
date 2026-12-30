@@ -45,7 +45,7 @@ BLM5109 Kolektif Öğrenme
   #text(size:32pt,weight:"bold")[C. Havada]
 ])
 #take[Bir modelin yaptığı hatalar, sonraki modelin daha iyi öğrenmesini sağlar mı?]
-#source[CommonsenseQA, “Where does confetti float?” sorusunun Türkçe çevirisi. Qwen2.5, 740 soruluk iç test, 52–54 grubu.]
+#source[CommonsenseQA, “Where does confetti float?” sorusunun Türkçe çevirisi. Qwen2.5, 740 soruluk E12 testi, 52–54 grubu.]
 
 #let rust=rgb("#af461e")
 #let pale=rgb("#dcefea")
@@ -114,17 +114,17 @@ Bu soruyu eğitim dışında tuttuk. İlk adaptör iki grupta da aynıydı. En y
 [Hata odaklı],[*%46,57*],[%46,23])
 #take[Bağımsız üçlü doğru yanıtı buldu.]
 Hata odaklı üçlüde “sokaklarda” yalnızca 0,34 yüzde puan öne geçti. Bu küçük fark son kararı değiştirdi.
-#source[Qwen2.5, 740 soruluk iç test, 52–54 grubu. Hata katsayısı 0,5. Diğer üç şıkkı tabloda göstermedik. Proje raporu, Tablo VI.]
+#source[Qwen2.5, 740 soruluk E12 testi, 52–54 grubu. Hata katsayısı 0,5. Diğer üç şıkkı tabloda göstermedik. Proje raporu, Tablo VI.]
 #pagebreak()
 #title[CommonsenseQA sorularını nasıl ayırdık?]
 Eğitim sorularıyla adaptörleri eğittik. Ayarları doğrulama sorularıyla seçtik ve başarıyı test sorularıyla ölçtük.
 #v(6pt)
 #tab((1fr,1.1fr,1.1fr),
-[*Soruların rolü*],[*Üç modelin ortak testi*],[*Qwen2.5 iç testi (E12)*],
+[*Soruların rolü*],[*Üç modelin ortak testi*],[*Qwen2.5 E12 testi*],
 [Eğitim],[6.000 soru],[8.000 soru],
 [Doğrulama],[1.000 soru],[1.000 soru],
 [*Test*],[#cue[1.221 soru]],[#cue[740 soru]],
-[Testin kaynağı],[Resmî doğrulama],[Eğitimden ayrılan iç test])
+[Testin kaynağı],[Resmî doğrulama],[Eğitimden ayrılan sorular])
 #v(10pt)
 #text(size:20pt)[CommonsenseQA’nın resmî testinin cevap anahtarı açık değil. Bu yüzden üç modeli de resmî doğrulama bölümündeki 1.221 soruyla test ettik.]
 #source[CommonsenseQA, proje raporu Bölüm III ve IX. İkinci deneyde ilk 6.000 eğitim sorusuna 2.000 soru ekledik.]
@@ -133,7 +133,7 @@ Eğitim sorularıyla adaptörleri eğittik. Ayarları doğrulama sorularıyla se
 Qwen2.5-1.5B için ilk satır tek ölçümü, ikinci satır aynı 740 soruda üç tekrarın ortalamasını gösteriyor.
 #block(width:100%,height:206pt)[
   #word(0,15,355,[Doğruluk (bağımsız / hata odaklı)],n:17,c:green,strong:true)
-  #for (i,t) in (("Ortak test (1.221)","%79,20 / %79,03",2),("İç test (740)","%77,84 / %77,30",4)).enumerate() {
+  #for (i,t) in (("Ortak test (1.221)","%79,20 / %79,03",2),("E12 testi (740)","%77,84 / %77,30",4)).enumerate() {
     let y=55+i*82
     word(0,y - 6,305,t.at(0),strong:true,n:21)
     word(0,y+22,290,t.at(1),n:19)
@@ -141,7 +141,7 @@ Qwen2.5-1.5B için ilk satır tek ölçümü, ikinci satır aynı 740 soruda ü�
     word(325+94*t.at(2),y+7,125,[+#t.at(2) soru],n:23,strong:true,c:green)
   }
 ]
-#take[İç testte bağımsız üçlü her tekrarda dört soru fazla bildi.]
+#take[E12 testinde bağımsız üçlü her tekrarda dört soru fazla bildi.]
 #source[Proje raporu, Tablo I ve IV. İlkinde 6.000 eğitim sorusu ve λ = 1, ikincisinde 8.000 soru ve λ = 0,5 kullandık.]
 #pagebreak()
 #title[Qwen3.5 doğrulama sonuçları]

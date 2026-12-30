@@ -16,7 +16,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("90.59", text)
         self.assertEqual(text.count("/ test (1.221)"), 3)
         self.assertEqual(text.count("doğrulama (1.000)"), 2)
-        self.assertIn("iç test (740)", text)
+        self.assertIn("E12 testi (740)", text)
         self.assertIn("Qwen3.5-9B", text)
 
     def test_restore_after_failure(self):

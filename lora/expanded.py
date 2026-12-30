@@ -1,4 +1,4 @@
-"""E12 genişletilmiş eğitim kümesi ve ayrı 740 soruluk iç test."""
+"""E12 genişletilmiş eğitim kümesi ve 740 soruluk test."""
 
 import hashlib
 import json

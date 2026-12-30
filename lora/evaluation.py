@@ -139,7 +139,7 @@ def report(root, split):
     ax.set(
         ylim=(0, 100),
         ylabel="Doğruluk (%)",
-        title=("Teknik deneme · " if len(rows) < 500 else "") + f"{split} · {len(rows)} soru",
+        title=("Teknik deneme, " if len(rows) < 500 else "") + f"{split}, {len(rows)} soru",
     )
     ax.spines[["right", "top"]].set_visible(False)
     fig.savefig(out / "accuracy.png", dpi=180)

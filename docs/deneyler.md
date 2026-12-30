@@ -35,7 +35,7 @@ python -m lora final qwen35
 
 [4B ve 9B](../configs/q35.json) için 6.000 eğitim, 1.000 doğrulama ve 1.221 test sorusu kullanılır. 4B için BF16 LoRA, 9B için 4 bit NF4 QLoRA kullanılır. `run` eğitimle doğrulamayı yürütür. Mevcut adaptörlerle yalnızca test yapmak için `final qwen35` yeterlidir. Bu komut eğitim başlatmaz.
 
-Test için CommonsenseQA’nın resmî doğrulama bölümünü kullanıyoruz. Resmî testin yanıtları açık değil. Aynı 1.221 soruyu Qwen2.5 ile daha önce puanladık. 740 soruluk E12 iç testi yalnızca Qwen2.5’e aittir.
+Test için CommonsenseQA’nın resmî doğrulama bölümünü kullanıyoruz. Resmî testin yanıtları açık değil. Aynı 1.221 soruyu Qwen2.5 ile daha önce puanladık. 740 soruluk E12 testi yalnızca Qwen2.5’e aittir.
 
 Her modelde E0 ve E2 için tek ölçüm, E1 için 42, 52 ve 62 tohumları, üçlüler için 42–44, 52–54 ve 62–64 grupları kullanılır. Aynı A adaptörünü paylaşan E3, E4 ve E6 için şık olasılıklarının aritmetik ortalamasını alıyoruz. Test sırasında yöntem veya katsayı seçimi yapılmaz.
 

@@ -4,7 +4,7 @@
   title:[Hata Odaklı Ardışık LoRA Eğitimi],
   authors: ((name:"Ali Kaya", department:[BLM5109 Kolektif Öğrenme], organization:[Yıldız Teknik Üniversitesi], location:[İstanbul, Türkiye]),),
   paper-size:"a4",
-  abstract:[Önceki LoRA adaptörlerinin yanlış yanıtladığı sorulara daha yüksek eğitim ağırlığı vermek topluluk doğruluğunu artırır mı? Bağımsız ve hata odaklı üçlüleri eşit güncelleme bütçesiyle karşılaştırdık. CommonsenseQA'da Qwen2.5-1.5B'yi önce 6.000 soruyla eğittik. 1.221 soruluk proje testinde bağımsız üçlü %79,20, hata odaklı üçlü %79,03 doğruluk elde etti. İkinci deneyde modeli 8.000 soruyla eğittik. Eğitim bölümünden ayırdığımız 740 soruluk iç testte üç tekrarın ortalama doğruluğu bağımsız üçlüde %77,84, hata odaklı üçlüde %77,30 oldu. Aynı 1.221 soruluk testte bağımsız üçlünün doğruluğu Qwen3.5-4B'de %84,28, 9B'de %86,32 oldu. Hata katsayısı 0,5 olan üçlünün bağımsız üçlüye göre farkı sırasıyla −0,08 ve −0,22 yüzde puandı. ARC-Easy'nin dört seçenekli 2.360 test sorusunda Qwen2.5-1.5B temel modelinin doğruluğu %88,64, bağımsız üçlünün %90,56, hata katsayısı 0,5 olan üçlünün %90,59 oldu. Son iki yöntem arasındaki farkın %95 güven aralığı −0,11 ile +0,18 yüzde puandı. Eğitim temel modele göre doğruluğu artırdı. Önceki hatalara ağırlık vermek ise bağımsız eğitime göre tutarlı bir kazanç sağlamadı.],
+  abstract:[Önceki LoRA adaptörlerinin yanlış yanıtladığı sorulara daha yüksek eğitim ağırlığı vermek topluluk doğruluğunu artırır mı? Bağımsız ve hata odaklı üçlüleri eşit güncelleme bütçesiyle karşılaştırdık. CommonsenseQA'da Qwen2.5-1.5B'yi önce 6.000 soruyla eğittik. 1.221 soruluk proje testinde bağımsız üçlü %79,20, hata odaklı üçlü %79,03 doğruluk elde etti. İkinci deneyde modeli 8.000 soruyla eğittik. Eğitim bölümünden ayırdığımız 740 soruluk E12 testinde üç tekrarın ortalama doğruluğu bağımsız üçlüde %77,84, hata odaklı üçlüde %77,30 oldu. Aynı 1.221 soruluk testte bağımsız üçlünün doğruluğu Qwen3.5-4B'de %84,28, 9B'de %86,32 oldu. Hata katsayısı 0,5 olan üçlünün bağımsız üçlüye göre farkı sırasıyla −0,08 ve −0,22 yüzde puandı. ARC-Easy'nin dört seçenekli 2.360 test sorusunda Qwen2.5-1.5B temel modelinin doğruluğu %88,64, bağımsız üçlünün %90,56, hata katsayısı 0,5 olan üçlünün %90,59 oldu. Son iki yöntem arasındaki farkın %95 güven aralığı −0,11 ile +0,18 yüzde puandı. Eğitim temel modele göre doğruluğu artırdı. Önceki hatalara ağırlık vermek ise bağımsız eğitime göre tutarlı bir kazanç sağlamadı.],
   index-terms: ([LoRA], [kolektif öğrenme], [örnek ağırlıklandırma], [çoktan seçmeli soru yanıtlama])
 )
 
@@ -31,7 +31,7 @@ Bu çalışmada bölüm adlarını soruların deneydeki işlevine göre kullanı
 
 *Üç modelin ortak testi.* Bir tekrarı çıkardıktan sonra 9.740 eğitim sorusunu 42 tohumuyla karıştırdık. İlk 6.000 soruyu eğitime, sonraki 1.000 soruyu doğrulamaya ayırdık. CommonsenseQA'nın resmî doğrulama bölümündeki 1.221 sorunun tamamını proje testi olarak kullandık.
 
-*Qwen2.5 için ayrı iç test (E12).* Kalan 2.740 sorunun 2.000'ini ilk 6.000 eğitim sorusuna ekledik. Doğrulama kümesini koruduk. Son 740 soruyu yalnızca E12 testinde kullandık.
+*Qwen2.5 için E12 testi.* Kalan 2.740 sorunun 2.000'ini ilk 6.000 eğitim sorusuna ekledik. Doğrulama kümesini koruduk. Son 740 soruyu yalnızca E12 testinde kullandık.
 
 Qwen2.5-1.5B-Instruct \[6\] her soruda aynı İngilizce yönergeyi ve beş şıkkı sohbet şablonunda alır. En uzun girdi 138 tokendır. Tüm girdilerde A–E cevapları aynı önekten sonra sırasıyla 32–36 kimlikli tek tokenla kodlandı. Son geçerli konumun beş çıktısına softmax uygulanır. Bu dağılım şıklarla sınırlıdır. Kalibrasyon varsayılmaz.
 
@@ -103,13 +103,13 @@ E10'da 42–44, 52–54 ve 62–64 tohum grupları kullanıldı. Her üçlüde i
 
 *Kapasite ve veri (E13 ve E12).* Rank 16'da eğitilen parametre sayısı iki katına çıktı. $alpha=16$ sabit kaldığından LoRA ölçek çarpanı $alpha/r$ ikiden bire indi. E3 ve E6 %79,57'de eşitlendi. E12'de rank 8'e dönüldü ve eğitim için 2.000 ek soru kullanıldı. Her üçlüde 1.500 güncelleme yapıldı. E3 ve E6'nın olasılık ortalamaları sırasıyla 0,93 ve 0,63 puan yükseldi. Veri miktarı ile güncelleme sayısı birlikte arttığı için etkileri ayrı ölçülemedi.
 
-= İç test protokolü
+= E12 test protokolü
 
-İç testteki 740 sorunun kimliklerini ve dosya özetlerini eğitimden önce sabitledik. Eğitim, doğrulama, proje testi ve iç test kümeleri arasında ortak kimlik veya standartlaştırılmış soru metni bulmadık. Eğitim boyutu, hata katsayısı ve değerlendirme soruları değiştiği için iki deneyin doğruluklarını doğrudan karşılaştırmıyoruz.
+E12 testindeki 740 sorunun kimliklerini ve dosya özetlerini eğitimden önce sabitledik. Eğitim, doğrulama, ortak test ve E12 testi kümeleri arasında ortak kimlik veya standartlaştırılmış soru metni bulmadık. Eğitim boyutu, hata katsayısı ve değerlendirme soruları değiştiği için iki deneyin doğruluklarını doğrudan karşılaştırmıyoruz.
 
 Önceden kaydedilen ana ölçüt, üç tohum grubundaki E6 ve E3 doğruluk farklarının olasılık ortalaması kuralı altında ortalamasıdır. Çoğunluk oyu ikincil karşılaştırmadır. Model, veri bölümleri ve analiz kodu puanlamadan önce sabitlendi. Her grubun şık tahminleri ayrı hesaplandı. Farkın %95 güven aralığı için her sorunun üç gruptaki eşlenmiş doğruluk farkı ortalandı. Ardından 740 soru yerine koyarak 20.000 kez yeniden örneklendi ve dağılımın %2,5 ve %97,5 yüzdelikleri alındı. Bu aralık, seçilen üç tohum grubu sabitken sorulardan kaynaklanan belirsizliği ölçer.
 
-= Qwen2.5 ile iç test sonuçları
+= Qwen2.5 ile E12 test sonuçları
 
 #figure(table(columns:(1fr,auto,auto,auto,auto),align:(left,right,right,right,right),inset:3.3pt,
 [*Yöntem*],[*42–44*],[*52–54*],[*62–64*],[*Ort. % ± ss*],
@@ -117,7 +117,7 @@ E10'da 42–44, 52–54 ve 62–64 tohum grupları kullanıldı. Her üçlüde i
 [E6 ortalama],[571],[570],[575],[77,30 ± 0,36],
 [E3 oy],[575],[574],[575],[77,66 ± 0,08],
 [E6 oy],[574],[574],[571],[77,43 ± 0,23]),
-caption:[E12 iç testinde aynı 740 soruda üç tekrarın doğru sayıları.])
+caption:[E12 testinde aynı 740 soruda üç tekrarın doğru sayıları.])
 
 E6 üç grupta da E3'ten dört soru az bildi. Ana fark −0,54 yüzde puandı (%95 güven aralığı −0,99 ile −0,14). Ortalama makro F1 değerleri E3 için 0,7785 ve E6 için 0,7731 oldu. Çoğunluk oyunda E6'nın farkı −0,23 puandı (−0,72 ile +0,23). Bu ikinci aralık sıfırı içerir. Oylamada doğrulama kümesindeki küçük E6 avantajı yeni sorularda korunmadı.
 
@@ -251,19 +251,19 @@ E6 temel modele göre ortalama 46 ek doğru sağladı (+1,95 yüzde puan, %95 g�
 
 İlk aşamada E3 eğitimi 165,29 saniye sürdü. E4 için eğitim 164,35 saniye, A ve B'nin yeniden puanlanması 48,49 saniye tuttu. İlk testte soru başına süre E1'de 4,10 ms, E3'te 12,34 ms ve E4'te 12,26 ms oldu. İlk aşamada tepe GPU tahsisi 8,51 GiB altında kaldı.
 
-E12'de üçlü başına ortalama eğitim ve gerekli yeniden puanlama süresi E3 için 210,96, E6 için 273,39 saniyeydi. E6 aynı sayıda güncelleme için %29,6 ek süre gerektirdi. İç testte üç adaptörün toplam çıkarım süresi soru başına sırasıyla 12,28 ve 12,46 ms oldu. Qwen2.5 ölçümlerinde grup boyutu 16'dır ve model yükleme süresi dışarıda tutulmuştur.
+E12'de üçlü başına ortalama eğitim ve gerekli yeniden puanlama süresi E3 için 210,96, E6 için 273,39 saniyeydi. E6 aynı sayıda güncelleme için %29,6 ek süre gerektirdi. E12 testinde üç adaptörün toplam çıkarım süresi soru başına sırasıyla 12,28 ve 12,46 ms oldu. Qwen2.5 ölçümlerinde grup boyutu 16'dır ve model yükleme süresi dışarıda tutulmuştur.
 
 Qwen3.5'te E3, E4 ve E6 için ortalama eğitim ve gerekli yeniden puanlama süreleri 4B'de sırasıyla 16,9, 20,4 ve 20,6 dakika, 9B'de 25,3, 30,2 ve 30,3 dakikaydı. E2 eğitimi 4B'de 16,9 ve 9B'de 24,3 dakika sürdü. Tepe eğitim belleği 4B'de 9,05 GiB, 9B'de 8,65 GiB oldu. 9B'de E3'ün doğrulamada soru başına çıkarım süresi sekizli gruplarda 75,18 ms idi. Model boyutu ve niceleme birlikte değiştiğinden 4B ile 9B arasındaki farkı yalnızca parametre sayısına bağlayamayız.
 
 ARC-Easy'de E1, E3 ve E6 için ortalama eğitim süreleri sırasıyla 29,2, 84,2 ve 107,5 saniye, soru başına test süreleri 5,4, 16,5 ve 16,1 ms oldu. E6 süresi eğitim sorularını yeniden puanlamayı içerir. E1, E6'ya yakın bir doğruluğa yaklaşık üçte bir çıkarım süresinde ulaştı.
 
-Değerlendirme şık harfine dayanır. Proje testindeki 1.221 sorunun 24'ünde, iç testteki 740 sorunun 15'inde bir şık metni birden fazla harfte bulunur. İlk bölümde “healthy” hem A hem E konumundadır. Etiket A olan bu soruda E3 doğru, aynı metni E ile seçen E4 yanlış sayıldı. İkinci bölümde çikolataya direnmenin nasıl olacağı sorusunda “hard” kabul edilirken “difficult” reddedildi. Bu tür örnekler, küçük farkların anlamsal olarak yorumlanmasını sınırlar. Puanlama kuralı sonuçlara göre değiştirilmedi.
+Değerlendirme şık harfine dayanır. Proje testindeki 1.221 sorunun 24'ünde, E12 testindeki 740 sorunun 15'inde bir şık metni birden fazla harfte bulunur. İlk bölümde “healthy” hem A hem E konumundadır. Etiket A olan bu soruda E3 doğru, aynı metni E ile seçen E4 yanlış sayıldı. İkinci bölümde çikolataya direnmenin nasıl olacağı sorusunda “hard” kabul edilirken “difficult” reddedildi. Bu tür örnekler, küçük farkların anlamsal olarak yorumlanmasını sınırlar. Puanlama kuralı sonuçlara göre değiştirilmedi.
 
 Doğrulama kümesinin tekrar kullanılması seçim yanlılığına yol açabilir. CommonsenseQA’daki iki test kümesi farklı sorular içerdiği için aralarındaki doğruluk farkı ek verinin etkisini ölçmez. Bulgular iki çoktan seçmeli veri kümesi ve az sayıda eğitim başlangıcıyla sınırlıdır. Veri kümeleri arasında eğitim boyutu ve şık sayısı da değiştiği için farkın nedenini tek başına soru türüne bağlayamayız. Qwen3.5 testinde kullandığımız soruların Qwen2.5 sonuçlarını önceden biliyorduk. Bu nedenle model karşılaştırması daha önce hiç incelenmemiş bir örneklemde tekrarlanmış sayılmaz. Açık soruların ön eğitimde görülmüş olması dışlanamaz.
 
 = Sonuç
 
-Hata odaklı eğitim üç model ve iki veri kümesinde bağımsız üçlüye karşı tutarlı bir üstünlük göstermedi. Qwen2.5 ile E6, CommonsenseQA'nın iç testinde E3'ün 0,54 puan gerisinde kaldı. ARC-Easy testinde 0,03 puan öne geçti, ancak güven aralığı sıfırı içerdi. Qwen3.5'in iki boyutunda da bağımsız üçlü en yüksek ortalama test doğruluğuna ulaştı. E6, bağımsız üçlünün 4B'de 0,08, 9B'de 0,22 yüzde puan gerisinde kaldı. Hata ağırlıklandırması ise ek çıkarım süresi gerektirdi. Ortak hata sayısı azalırken topluluğun doğru üyeyi izleyemediği soru sayısı artabildi. Bu nedenle yöntemi değerlendirirken her iki hata türünü birlikte izlemek gerekir.
+Hata odaklı eğitim üç model ve iki veri kümesinde bağımsız üçlüye karşı tutarlı bir üstünlük göstermedi. Qwen2.5 ile E6, CommonsenseQA'nın E12 testinde E3'ün 0,54 puan gerisinde kaldı. ARC-Easy testinde 0,03 puan öne geçti, ancak güven aralığı sıfırı içerdi. Qwen3.5'in iki boyutunda da bağımsız üçlü en yüksek ortalama test doğruluğuna ulaştı. E6, bağımsız üçlünün 4B'de 0,08, 9B'de 0,22 yüzde puan gerisinde kaldı. Hata ağırlıklandırması ise ek çıkarım süresi gerektirdi. Ortak hata sayısı azalırken topluluğun doğru üyeyi izleyemediği soru sayısı artabildi. Bu nedenle yöntemi değerlendirirken her iki hata türünü birlikte izlemek gerekir.
 
 #let repo = sys.inputs.at("repo", default:"https://github.com/Akaya2019/hata-odakli-lora")
 #if repo != "" [*Kod.* #link(repo)[#repo]] else [*Kod.* Deney betikleri ve çalıştırma yönergeleri proje dizininde yer almaktadır.]

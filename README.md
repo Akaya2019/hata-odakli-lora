@@ -1,38 +1,43 @@
 # Hata Odaklı Ardışık LoRA Eğitimi
 
-Ali Kaya · Yıldız Teknik Üniversitesi · BLM5109 Kolektif Öğrenme
+Ali Kaya, Yıldız Teknik Üniversitesi, BLM5109 Kolektif Öğrenme
 
-[IEEE raporu](docs/rapor.pdf) · [Sunum](docs/sunum.pdf) · [ARC-Easy analizi](docs/arc_easy.md) · [Sonuç tabloları](results/)
+[IEEE raporu](docs/rapor.pdf) | [Sunum](docs/sunum.pdf) | [ARC-Easy analizi](docs/arc_easy.md) | [Sonuç tabloları](results/)
 
-Bir adaptörün yanlış cevapladığı sorulara sonraki eğitimde daha fazla ağırlık verdik. Bu yöntemi aynı temel modelden başlayan üç bağımsız LoRA adaptörüyle karşılaştırdık. İki veri kümesinde de eğitim doğruluğu artırdı. Hatalara ağırlık vermenin ek faydası ise tutarlı değildi.
+Bir LoRA adaptörünün yanlış yanıtladığı sorulara sonraki adaptörün eğitiminde daha fazla ağırlık verdik. Bu yaklaşımı aynı temel modelden başlayan üç bağımsız adaptörle karşılaştırdık. Eğitim iki veri kümesinde de temel modelin test doğruluğunu artırdı. Hatalara daha fazla ağırlık vermek bağımsız üçlüye karşı tutarlı bir üstünlük sağlamadı.
 
-## Sonuçlar
+## Test sonuçları
 
-Depoyu indirdikten sonra Python 3.10 ile sonuçları görmek için ek paket veya GPU gerekmez.
+Doğruluklar yüzde cinsindendir. **E0** LoRA öncesi temel modeli, **E3** bağımsız üçlüyü gösterir. Hata odaklı üçlülerde katsayı **E4** için 1, **E6** için 0,5’tir. Kalın değerler her satırdaki en yüksek doğruluğu, çizgi ise ölçüm yapılmadığını gösterir.
 
-```bash
-python -m lora results
-```
+| Model | Veri kümesi | Eğitim | Test | E0 | E3 | E4 | E6 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-1.5B | CommonsenseQA | 6.000 | [1.221](results/commonsenseqa/lambda1/metrics.csv) | 69,62 | **79,20** | 79,03 | — |
+| Qwen3.5-4B | CommonsenseQA | 6.000 | [1.221](results/commonsenseqa/qwen35/test/summary.csv) | 76,09 | **84,28** | 84,17 | 84,19 |
+| Qwen3.5-9B | CommonsenseQA | 6.000 | [1.221](results/commonsenseqa/qwen35/test/summary.csv) | 79,69 | **86,32** | 85,91 | 86,10 |
+| Qwen2.5-1.5B | CommonsenseQA (E12) | 8.000 | [740](results/commonsenseqa/e12/metrics.csv) | — | **77,84** | — | 77,30 |
+| Qwen2.5-1.5B | ARC-Easy | 2.227 | [2.360](results/arc/test/summary.csv) | 88,64 | 90,56 | 90,42 | **90,59** |
 
-E3 bağımsız üçlüdür. E4 ve E6’da hata katsayısı sırasıyla 1 ve 0,5’tir. Tablodaki doğruluklar yüzde cinsindendir.
+Eğitim ve test sütunları soru sayısını verir. Test sütunundaki bağlantılar ölçüm tablolarını açar. E0 ve ilk satırdaki üçlüler tek ölçümdür. Diğer üçlüler için üç tohum grubunun ortalamasını aldık.
 
-| Veri ve değerlendirme | Model | Eğitim sorusu | E3 | E4 | E6 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| [CommonsenseQA, test (1.221)](results/commonsenseqa/lambda1/metrics.csv) | Qwen2.5-1.5B | 6.000 | 79,20 | 79,03 | — |
-| [CommonsenseQA, iç test (740)](results/commonsenseqa/e12/metrics.csv) | Qwen2.5-1.5B | 8.000 | 77,84 | — | 77,30 |
-| [CommonsenseQA, doğrulama (1.000)](results/commonsenseqa/qwen35/summary.csv) | Qwen3.5-4B | 6.000 | 82,00 | 81,80 | 81,73 |
-| [CommonsenseQA, doğrulama (1.000)](results/commonsenseqa/qwen35/summary.csv) | Qwen3.5-9B | 6.000 | 85,20 | 84,87 | 85,13 |
-| [CommonsenseQA, test (1.221)](results/commonsenseqa/qwen35/test/summary.csv) | Qwen3.5-4B | 6.000 | 84,28 | 84,17 | 84,19 |
-| [CommonsenseQA, test (1.221)](results/commonsenseqa/qwen35/test/summary.csv) | Qwen3.5-9B | 6.000 | 86,32 | 85,91 | 86,10 |
-| [ARC-Easy, test (2.360)](results/arc/test/summary.csv) | Qwen2.5-1.5B | 2.227 | 90,56 | 90,42 | 90,59 |
+CommonsenseQA’da tüm modellerde üçlüler arasında en yüksek doğruluğu E3 elde etti. ARC-Easy’de E6, E3’ü 0,03 yüzde puan geçti. [Farkın %95 güven aralığı](results/arc/test/paired.csv) −0,11 ile +0,18 puan olduğu için bu küçük fark yöntemlerden birinin üstünlüğünü göstermiyor.
 
-**Eğitim** sorularıyla adaptörleri eğittik. **Doğrulama** sorularıyla yöntemleri ve ayarları karşılaştırdık. **Test** sorularında ayarlar sabitken başarıyı ölçtük.
+### Soruları nasıl ayırdık?
 
-CommonsenseQA’nın resmî test cevapları açık olmadığı için resmî doğrulama bölümünü (1.221 soru) proje testi olarak kullandık. Üç model için aynı 6.000 eğitim ve 1.000 doğrulama sorusunu veri kümesinin eğitim bölümünden ayırdık. Qwen3.5’i test ederken aynı 1.221 sorudaki Qwen2.5 sonuçlarını biliyorduk. Qwen2.5’in E12 deneyinde eğitime 2.000 soru ekledik ve kalan 740 soruyu ayrı bir iç test için sakladık.
+- **CommonsenseQA.** Üç modeli aynı 6.000 soruyla eğittik. Ayarları karşılaştırmak için 1.000 ayrı soru kullandık. Resmî testin cevapları açık olmadığı için resmî doğrulama bölümündeki 1.221 soruyu proje testi olarak kullandık. Qwen3.5’i test ederken aynı sorulardaki Qwen2.5 sonuçlarını biliyorduk.
+- **E12 testi.** Qwen2.5 için eğitim kümesine 2.000 soru ekledik. Doğrulama kümesini koruduk. Eğitim bölümünden ayırdığımız 740 soruyu yalnızca testte kullandık. Sorular değiştiği için iki test arasındaki fark ek eğitimin etkisini tek başına göstermez.
+- **ARC-Easy.** Dört seçenekli soruları seçip tekrarları çıkardık. Resmî bölümlerde 2.227 eğitim, 567 doğrulama ve 2.360 test sorusu kaldı.
 
-İlk satır tek ölçümü, diğerleri üç tohum grubunun ortalamasını gösterir. ARC-Easy’de E6, E3’ü 0,03 yüzde puan geçti. [Farkın %95 güven aralığı](results/arc/test/paired.csv) −0,11 ile +0,18 puandı.
+### Qwen3.5 doğrulama sonuçları
 
-[Qwen3.5 test tablosunda](results/commonsenseqa/qwen35/test/summary.csv) temel model ve tek adaptör sonuçları da yer alıyor. [E4 ve E6’nın E3’e göre farklarını](results/commonsenseqa/qwen35/test/paired.csv) aynı sorularda eşlenmiş olarak hesapladık.
+Aşağıdaki doğruluklar, yöntemleri karşılaştırmak için kullandığımız 1.000 soruya aittir.
+
+| Model | Doğrulama | E3 (%) | E4 (%) | E6 (%) |
+| :--- | ---: | ---: | ---: | ---: |
+| Qwen3.5-4B | [1.000](results/commonsenseqa/qwen35/summary.csv) | 82,00 | 81,80 | 81,73 |
+| Qwen3.5-9B | [1.000](results/commonsenseqa/qwen35/summary.csv) | 85,20 | 84,87 | 85,13 |
+
+[Qwen3.5 test farkları ve güven aralıkları](results/commonsenseqa/qwen35/test/paired.csv)
 
 ## Yöntem
 
@@ -41,6 +46,8 @@ A tüm soruları eşit ağırlıkla öğrenir. B için A’nın, C için A ve B�
 Her adaptör aynı sabit temel modelden başlar. Son kararda üç adaptörün her şık için verdiği olasılıklar ortalanır. En yüksek ortalamaya sahip şık seçilir.
 
 ## Çalıştırma
+
+Yayımlanan tabloları Python 3.10 ile görüntülemek için depo kökünde `python -m lora results` çalıştırın. Bu komut ek paket veya GPU gerektirmez.
 
 Eğitim için BF16 destekli NVIDIA GPU, uyumlu sürücü, `curl` ve `sha256sum` gerekir. Deneyler Linux, Python 3.10 ve RTX 4080 SUPER (16 GB) ile yürütüldü.
 
@@ -63,6 +70,16 @@ python -m lora final commonsenseqa
 
 Ana deney 6.000 eğitim ve 1.000 doğrulama sorusu kullanır. E0 temel model, E1 tek adaptör ve E2 üç tur eğitilmiş tek adaptördür. E3 ve E4’te üç adaptör birer tur eğitilir. `final` ayarları sabitler ve resmî doğrulama bölümündeki 1.221 soruyu puanlar. Resmî test etiketleri açık değildir.
 
+### Qwen3.5
+
+```bash
+python -m lora prepare qwen35
+python -m lora run qwen35
+python -m lora final qwen35
+```
+
+Her iki modelin eğitim ve doğrulama kayıtları ile adaptörleri hazırsa yalnızca son komutu çalıştırın.
+
 ### ARC-Easy
 
 ```bash
@@ -72,7 +89,7 @@ python -m lora run arc
 
 Dört seçenekli alt kümede 2.227 eğitim, 567 doğrulama ve 2.360 test sorusu var. Test, üç gruptaki 21 adaptör sabitlendikten sonra otomatik çalışır. Kayıtlı tahminleri eğitim yapmadan değerlendirmek için `python -m lora report arc` kullanın.
 
-[Diğer deneyler ve yeniden üretim](docs/deneyler.md) · [Araştırma notları](docs/literatur.md)
+[Diğer deneyler ve yeniden üretim](docs/deneyler.md) | [Araştırma notları](docs/literatur.md)
 
 ## Dizinler
 
@@ -85,3 +102,9 @@ Dört seçenekli alt kümede 2.227 eğitim, 567 doğrulama ve 2.360 test sorusu 
 | [docs/](docs/) | Rapor, sunum, Typst kaynakları ve deney notları |
 
 Yeni çalışmalar `runs/` altına yazılır. Ham veri, model ağırlıkları, eğitim kayıtları ve soru bazlı tahminler yerel kalır.
+
+
+## Veri kümeleri
+
+- [CommonsenseQA](https://huggingface.co/datasets/tau/commonsense_qa), günlük bilgi gerektiren beş seçenekli sorular. [Kullanılan sürüm](https://huggingface.co/datasets/tau/commonsense_qa/tree/94630fe30dad47192a8546eb75f094926d47e155)
+- [AI2 Reasoning Challenge (ARC-Easy)](https://huggingface.co/datasets/allenai/ai2_arc), fen bilgisi soruları. [Kullanılan sürüm ve ARC-Easy dosyaları](https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453/ARC-Easy)

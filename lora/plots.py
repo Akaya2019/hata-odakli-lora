@@ -255,10 +255,10 @@ def e12():
         changes = list(csv.DictReader(f))
 
     labels = {
-        "E3 8000-6000": "E3   ·   8.000 − 6.000",
-        "E6 8000-6000": "E6   ·   8.000 − 6.000",
-        "6000 E6-E3": "6.000   ·   E6 − E3",
-        "8000 E6-E3": "8.000   ·   E6 − E3",
+        "E3 8000-6000": "E3   /   8.000 − 6.000",
+        "E6 8000-6000": "E6   /   8.000 − 6.000",
+        "6000 E6-E3": "6.000   /   E6 − E3",
+        "8000 E6-E3": "8.000   /   E6 − E3",
     }
     limit = max(abs(int(r["net"])) for r in changes) + 2
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
